@@ -16,6 +16,9 @@ const filmCaptions = `${business.links.blog}/media/workbench-demo.en.vtt`;
 const filmNz = `${business.links.blog}/media/workbench-demo-nz.mp4`;
 const filmNzPoster = u('/media/home/film-poster-nz.jpg');
 const filmNzCaptions = `${business.links.blog}/media/workbench-demo-nz.en.vtt`;
+const filmUk = `${business.links.blog}/media/workbench-demo-uk.mp4`;
+const filmUkPoster = u('/media/home/film-poster-uk.jpg');
+const filmUkCaptions = `${business.links.blog}/media/workbench-demo-uk.en.vtt`;
 
 const steps = [
   { img: 'classify', n: '01', h: 'Bring in the numbers.',
@@ -170,6 +173,15 @@ const plans = [
         <source src={filmNz} type="video/mp4">
         <track kind="captions" src={filmNzCaptions} srclang="en" label="English">
         <a href={filmNz}>Watch the New Zealand walkthrough video</a>
+      </video>
+    </div>
+    <h3 class="l-film-sub reveal" id="film-uk">UK edition</h3>
+    <p class="l-lede reveal">The same walkthrough for a UK R&amp;D claim under the merged R&amp;D expenditure credit scheme, from sign-up to the additional information form and the CT600 boxes. About nine minutes.</p>
+    <div class="film reveal">
+      <video controls preload="none" playsinline crossorigin="anonymous" poster={filmUkPoster} width="1920" height="1080">
+        <source src={filmUk} type="video/mp4">
+        <track kind="captions" src={filmUkCaptions} srclang="en" label="English">
+        <a href={filmUk}>Watch the UK walkthrough video</a>
       </video>
     </div>
   </div>
