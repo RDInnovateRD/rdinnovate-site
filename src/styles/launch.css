@@ -123,6 +123,7 @@
 .film{border-radius:24px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #222,0 40px 120px -40px rgba(59,130,246,.55)}
 .film video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#000}
 .film a{color:#60a5fa}
+.l-film-sub{margin:96px 0 12px;text-align:center;font-size:clamp(24px,3vw,34px);font-weight:600;letter-spacing:-.01em}
 
 /* ── 6. get it ─────────────────────────────────────────── */
 .l-get{background:var(--l-grey);color:var(--l-text);padding:110px 0;text-align:center}
