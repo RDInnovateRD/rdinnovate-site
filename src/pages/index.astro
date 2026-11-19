@@ -22,15 +22,25 @@ const filmUk = `${business.links.blog}/media/workbench-demo-uk.mp4`;
 const filmUkPoster = u('/media/home/film-poster-uk.jpg');
 const filmUkCaptions = `${business.links.blog}/media/workbench-demo-uk.en.vtt`;
 
-const steps = [
-  { img: 'classify', n: '01', h: 'Bring in the numbers.',
-    p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' },
-  { img: 'apportion', n: '02', h: 'Classify and apportion.',
-    p: 'Expenditure sorted across 19 categories, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' },
-  { img: 'ledger', n: '03', h: 'Apply Division 355.',
-    p: 'Feedstock adjustments, associate payment timing, grants, overseas work and s 355-225 exclusions, worked through line by line.' },
-  { img: 'summary', n: '04', h: 'Produce the schedule.',
-    p: 'A working-paper schedule with the reasoning recorded, plus a compliance check before you hand it over.' },
+// Steps: the same screenshots for every edition; the words follow the visitor's edition.
+type StepText = { h: string; p: string };
+const steps: Array<{ img: string; n: string; au: StepText; nz: StepText; uk: StepText }> = [
+  { img: 'classify', n: '01',
+    au: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' },
+    nz: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' },
+    uk: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' } },
+  { img: 'apportion', n: '02',
+    au: { h: 'Classify and apportion.', p: 'Expenditure sorted across 19 categories, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' },
+    nz: { h: 'Classify and apportion.', p: 'Expenditure sorted into the categories subpart LY recognises, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' },
+    uk: { h: 'Classify and apportion.', p: 'Costs sorted into the qualifying categories of Part 13, from staff and externally provided workers to software, data and cloud, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' } },
+  { img: 'ledger', n: '03',
+    au: { h: 'Apply Division 355.', p: 'Feedstock adjustments, associate payment timing, grants, overseas work and s 355-225 exclusions, worked through line by line.' },
+    nz: { h: 'Apply subpart LY.', p: 'Eligibility, General Approval, contractors, feedstock and grants, worked through line by line.' },
+    uk: { h: 'Apply Part 13.', p: 'Merged RDEC or ERIS, the PAYE cap, subcontractors and externally provided workers, and the overseas restriction, worked through line by line.' } },
+  { img: 'summary', n: '04',
+    au: { h: 'Produce the schedule.', p: 'A working-paper schedule with the reasoning recorded, plus a compliance check before you hand it over.' },
+    nz: { h: 'Produce the workpaper.', p: 'The supplementary return workpaper with the reasoning recorded, plus a compliance check before you hand it over.' },
+    uk: { h: 'Produce the forms.', p: 'The claim notification and additional information form drafts and the CT600 and CT600L figures, with the reasoning recorded.' } },
 ];
 // Credit packs per edition (SSI products rdti / rdti-nz / rdti-uk). The page shows the visitor's
 // edition: picked from the browser's time zone, or chosen with the switch on the pricing section.
@@ -65,6 +75,7 @@ const plans = [
       r = lang === 'en-nz' || lang === 'mi-nz' ? 'nz' : lang === 'en-gb' ? 'uk' : 'au';
     }
     document.documentElement.setAttribute('data-region', r);
+    document.documentElement.setAttribute('lang', r === 'nz' ? 'en-NZ' : r === 'uk' ? 'en-GB' : 'en-AU');
   })();
   (function () {
     var h = location.hash;
@@ -96,9 +107,15 @@ const plans = [
     <figure class="mac" id="heroMac">
       <div class="mac-lid">
         <div class="mac-screen">
-          <img src={u('/media/home/schedule.jpg')} width="1920" height="1080"
+          <img class="r-au" src={u('/media/home/schedule.jpg')} width="1920" height="1080"
                alt="RnD Tax Workbench showing the R&D expenditure schedule for a sample claim, with a total notional R&D deduction"
                fetchpriority="high" decoding="async">
+          <img class="r-nz" src={u('/media/home/film-poster-nz.jpg')} width="1600" height="900" loading="lazy"
+               alt="RnD Tax Workbench NZ showing the summary of a sample claim: eligible R&D expenditure, the 15% R&D tax credit and the refund"
+               decoding="async">
+          <img class="r-uk" src={u('/media/home/film-poster-uk.jpg')} width="1600" height="900" loading="lazy"
+               alt="RnD Tax Workbench UK showing the qualifying expenditure and the merged RDEC computation for a sample claim"
+               decoding="async">
         </div>
       </div>
       <div class="mac-base" aria-hidden="true"><span></span></div>
@@ -114,18 +131,18 @@ const plans = [
       <article class="tile t-fast reveal">
         <span class="t-n">01</span>
         <h3>Fast.</h3>
-        <p>Ledgers, payroll and timesheets to a finished claim schedule, without weeks of back-and-forth.</p>
+        <p>Ledgers, payroll and timesheets to a <span class="r-au">finished claim schedule</span><span class="r-nz">finished claim workpaper</span><span class="r-uk">finished claim and its HMRC forms</span>, without weeks of back-and-forth.</p>
       </article>
       <article class="tile t-pay reveal">
         <span class="t-n">02</span>
         <h3>Pay as you go.</h3>
         <p class="t-big"><span class="grad"><span class="r-au">A$29</span><span class="r-nz">NZ$29</span><span class="r-uk">£20</span></span></p>
-        <p>Credits, not thousands of dollars taken as a percentage of your refund.</p>
+        <p>Credits, not thousands of <span class="rx-uk">dollars taken as a percentage of your refund</span><span class="r-uk">pounds taken as a percentage of your claim</span>.</p>
       </article>
       <article class="tile t-review reveal">
         <span class="t-n">03</span>
         <h3>Built to stand up to review.</h3>
-        <p>Division 355 in Australia, subpart LY in New Zealand and Part 13 of the Corporation Tax Act 2009 in the UK, in every calculation, from feedstock and grants to associates and overseas work.</p>
+        <p><span class="r-au">Division 355 of the Income Tax Assessment Act 1997 in every calculation, from feedstock and grants to associates and overseas work.</span><span class="r-nz">Subpart LY of the Income Tax Act 2007 in every calculation, from eligibility and General Approval to contractors, feedstock and grants.</span><span class="r-uk">Part 13 of the Corporation Tax Act 2009 in every calculation, from merged RDEC and ERIS to the PAYE cap, subcontractors and the overseas restriction.</span></p>
       </article>
       <article class="tile t-data reveal">
         <span class="t-n">04</span>
@@ -144,7 +161,7 @@ const plans = [
 <!-- ── 3. How it works ─────────────────────────────────────── -->
 <section class="l-steps" aria-labelledby="steps-h">
   <div class="l-wrap">
-    <h2 id="steps-h" class="l-h2 reveal">From ledger to schedule.</h2>
+    <h2 id="steps-h" class="l-h2 reveal">From ledger to <span class="r-au">schedule</span><span class="r-nz">workpaper</span><span class="r-uk">claim</span>.</h2>
     <p class="l-lede reveal">Four steps, on your own machine.</p>
   </div>
   <div class="rail" tabindex="0" aria-label="How it works, four steps">
@@ -152,9 +169,11 @@ const plans = [
       <figure class="step reveal">
         <div class="step-shot">
           <img src={u(`/media/home/${s.img}.jpg`)} width="1920" height="1080" loading="lazy" decoding="async"
-               alt={`RnD Tax Workbench: ${s.h.replace('.', '')}`}>
+               alt={`RnD Tax Workbench: ${s.au.h.replace('.', '')}`}>
         </div>
-        <figcaption><span class="step-n">{s.n}</span><strong>{s.h}</strong> {s.p}</figcaption>
+        <figcaption><span class="step-n">{s.n}</span>{(['au', 'nz', 'uk'] as const).map((r) => (
+          <span class={`r-${r}`}><strong>{s[r].h}</strong> {s[r].p}</span>
+        ))}</figcaption>
       </figure>
     ))}
   </div>
@@ -168,7 +187,7 @@ const plans = [
 <section class="l-price" aria-labelledby="price-h">
   <div class="l-wrap">
     <h2 id="price-h" class="l-h2 reveal">Pricing that doesn&rsquo;t take a cut.</h2>
-    <p class="l-lede reveal">Buy credits when you need them. No subscription, and no percentage of your refund.</p>
+    <p class="l-lede reveal">Buy credits when you need them. No subscription, and no percentage of your <span class="rx-uk">refund</span><span class="r-uk">claim</span>.</p>
     <div class="region-switch reveal" role="group" aria-label="Show prices for">
       <span class="region-label">Prices for</span>
       <button type="button" data-set-region="au">Australia</button>
