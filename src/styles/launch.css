@@ -169,3 +169,10 @@ html:not([data-region="nz"]) .r-nz,html:not([data-region="uk"]) .r-uk,html[data-
 .region-switch button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #d2d2d7;background:transparent;color:inherit;cursor:pointer}
 .region-switch button[aria-pressed="true"]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
 .region-switch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+/* Text shown for every edition except one. */
+html:not([data-region="nz"]):not([data-region="uk"]) .rx-au,html[data-region="nz"] .rx-nz,html[data-region="uk"] .rx-uk{display:none!important}
+/* Films: the visitor's edition first (Australia, then New Zealand, then UK otherwise); the first one needs no edition heading. */
+.films{display:flex;flex-direction:column}
+.fb-au{order:1}.fb-nz{order:2}.fb-uk{order:3}
+html[data-region="nz"] .fb-nz,html[data-region="uk"] .fb-uk{order:0}
+html:not([data-region="nz"]):not([data-region="uk"]) .fb-au .l-film-sub,html[data-region="nz"] .fb-nz .l-film-sub,html[data-region="uk"] .fb-uk .l-film-sub{display:none}
