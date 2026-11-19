@@ -22,7 +22,7 @@ const filmUk = `${business.links.blog}/media/workbench-demo-uk.mp4`;
 const filmUkPoster = u('/media/home/film-poster-uk.jpg');
 const filmUkCaptions = `${business.links.blog}/media/workbench-demo-uk.en.vtt`;
 
-// Steps: the same screenshots for every edition; the words follow the visitor's edition.
+// Steps: screenshots and words follow the visitor's edition (<img>-nz.jpg / -uk.jpg are stills from those editions' walkthrough films).
 type StepText = { h: string; p: string };
 const steps: Array<{ img: string; n: string; au: StepText; nz: StepText; uk: StepText }> = [
   { img: 'classify', n: '01',
@@ -168,8 +168,10 @@ const plans = [
     {steps.map((s) => (
       <figure class="step reveal">
         <div class="step-shot">
-          <img src={u(`/media/home/${s.img}.jpg`)} width="1920" height="1080" loading="lazy" decoding="async"
-               alt={`RnD Tax Workbench: ${s.au.h.replace('.', '')}`}>
+          {(['au', 'nz', 'uk'] as const).map((r) => (
+            <img class={`r-${r}`} src={u(`/media/home/${s.img}${r === 'au' ? '' : `-${r}`}.jpg`)} width="1920" height="1080" loading="lazy" decoding="async"
+                 alt={`RnD Tax Workbench${r === 'nz' ? ' NZ' : r === 'uk' ? ' UK' : ''}: ${s[r].h.replace('.', '')}`}>
+          ))}
         </div>
         <figcaption><span class="step-n">{s.n}</span>{(['au', 'nz', 'uk'] as const).map((r) => (
           <span class={`r-${r}`}><strong>{s[r].h}</strong> {s[r].p}</span>
