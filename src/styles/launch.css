@@ -161,3 +161,11 @@
   .js .reveal,.js .reveal-load{opacity:1;transform:none;animation:none;transition:none}
   .mac{transform:none}
 }
+
+/* Edition by region: html[data-region] is set by an inline script on the home page; Australia shows without it. */
+html:not([data-region="nz"]) .r-nz,html:not([data-region="uk"]) .r-uk,html[data-region="nz"] .r-au,html[data-region="uk"] .r-au{display:none!important}
+.region-switch{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:-30px auto 34px;font:500 14px/1 var(--body)}
+.region-label{color:#6e6e73;margin-right:4px}
+.region-switch button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #d2d2d7;background:transparent;color:inherit;cursor:pointer}
+.region-switch button[aria-pressed="true"]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.region-switch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}

@@ -10,6 +10,8 @@ import { u } from '../lib/url';
 
 const latest = await latestArticles(3);
 const dl = business.links.software;
+const dlNz = `${business.links.blog}/workbench-nz/`;
+const dlUk = `${business.links.blog}/workbench-uk/`;
 const film = `${business.links.blog}/media/workbench-demo.mp4`;
 const filmPoster = u('/media/home/film-poster.jpg');
 const filmCaptions = `${business.links.blog}/media/workbench-demo.en.vtt`;
@@ -30,10 +32,13 @@ const steps = [
   { img: 'summary', n: '04', h: 'Produce the schedule.',
     p: 'A working-paper schedule with the reasoning recorded, plus a compliance check before you hand it over.' },
 ];
+// Credit packs per edition (SSI products rdti / rdti-nz / rdti-uk). The page shows the visitor's
+// edition: picked from the browser's time zone, or chosen with the switch on the pricing section.
+// Without JavaScript the Australian prices show.
 const plans = [
-  { name: 'Starter', price: 29, credits: '500' },
-  { name: 'Standard', price: 49, credits: '1,000' },
-  { name: 'Pro', price: 99, credits: '2,500' },
+  { name: 'Starter', au: 29, nz: 29, uk: 20, credits: '500' },
+  { name: 'Standard', au: 49, nz: 49, uk: 35, credits: '1,000' },
+  { name: 'Pro', au: 99, nz: 99, uk: 70, credits: '2,500' },
 ];
 ---
 <Base theme="dark"
@@ -42,6 +47,25 @@ const plans = [
 <script is:inline>
   // Old one-page links (/#about, /#contact) now live on the Consulting page.
   document.documentElement.classList.add('js');
+  // Edition by where the visitor is: ?region= (au, nz, uk), then a saved choice, then the browser's
+  // time zone, then its language; Australia otherwise. Nothing leaves the browser.
+  (function () {
+    var ok = { au: 1, nz: 1, uk: 1 }, r = null;
+    try { var q = new URLSearchParams(location.search).get('region'); if (q && ok[q.toLowerCase()]) r = q.toLowerCase(); } catch (e) {}
+    if (!r) { try { var saved = localStorage.getItem('rdi-region'); if (saved && ok[saved]) r = saved; } catch (e) {} }
+    if (!r) {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      if (/^Australia\//.test(tz) || tz === 'Antarctica/Macquarie') r = 'au';
+      else if (tz === 'Pacific/Auckland' || tz === 'Pacific/Chatham' || tz === 'NZ' || tz === 'NZ-CHAT') r = 'nz';
+      else if (tz === 'Europe/London' || tz === 'Europe/Belfast' || tz === 'GB' || tz === 'GB-Eire') r = 'uk';
+    }
+    if (!r) {
+      var lang = (navigator.language || '').toLowerCase();
+      r = lang === 'en-nz' || lang === 'mi-nz' ? 'nz' : lang === 'en-gb' ? 'uk' : 'au';
+    }
+    document.documentElement.setAttribute('data-region', r);
+  })();
   (function () {
     var h = location.hash;
     if (!document.documentElement.dataset.consulting) return;
@@ -58,10 +82,14 @@ const plans = [
     <h1 class="l-title reveal-load">RnD Tax Workbench</h1>
     <p class="l-tag reveal-load">The R&amp;D Tax Claims, reimagined.</p>
     <div class="l-cta reveal-load">
-      <a class="pill" href={dl}>Download</a>
-      <a class="pill pill-ghost" href="#film">Watch the film <span aria-hidden="true">&#9654;</span></a>
+      <a class="pill r-au" href={dl}>Download</a>
+      <a class="pill r-nz" href={dlNz}>Download</a>
+      <a class="pill r-uk" href={dlUk}>Download</a>
+      <a class="pill pill-ghost r-au" href="#film">Watch the film <span aria-hidden="true">&#9654;</span></a>
+      <a class="pill pill-ghost r-nz" href="#film-nz">Watch the film <span aria-hidden="true">&#9654;</span></a>
+      <a class="pill pill-ghost r-uk" href="#film-uk">Watch the film <span aria-hidden="true">&#9654;</span></a>
     </div>
-    <p class="l-avail reveal-load">For macOS, Windows and Linux. Pay as you go from A$29, NZ$29 or £20.</p>
+    <p class="l-avail reveal-load">For macOS, Windows and Linux. Pay as you go from <span class="r-au">A$29</span><span class="r-nz">NZ$29 including GST</span><span class="r-uk">£20 excluding VAT</span>.</p>
   </div>
   <div class="l-stage" aria-hidden="false">
     <div class="l-glow" aria-hidden="true"></div>
@@ -91,7 +119,7 @@ const plans = [
       <article class="tile t-pay reveal">
         <span class="t-n">02</span>
         <h3>Pay as you go.</h3>
-        <p class="t-big"><span class="grad">A$29</span></p>
+        <p class="t-big"><span class="grad"><span class="r-au">A$29</span><span class="r-nz">NZ$29</span><span class="r-uk">£20</span></span></p>
         <p>Credits, not thousands of dollars taken as a percentage of your refund.</p>
       </article>
       <article class="tile t-review reveal">
@@ -141,16 +169,22 @@ const plans = [
   <div class="l-wrap">
     <h2 id="price-h" class="l-h2 reveal">Pricing that doesn&rsquo;t take a cut.</h2>
     <p class="l-lede reveal">Buy credits when you need them. No subscription, and no percentage of your refund.</p>
+    <div class="region-switch reveal" role="group" aria-label="Show prices for">
+      <span class="region-label">Prices for</span>
+      <button type="button" data-set-region="au">Australia</button>
+      <button type="button" data-set-region="nz">New Zealand</button>
+      <button type="button" data-set-region="uk">United Kingdom</button>
+    </div>
     <div class="plans">
       {plans.map((p) => (
         <div class="plan reveal">
           <span class="plan-name">{p.name}</span>
-          <span class="plan-price"><small>A$</small>{p.price}</span>
+          <span class="plan-price"><span class="r-au"><small>A$</small>{p.au}</span><span class="r-nz"><small>NZ$</small>{p.nz}</span><span class="r-uk"><small>£</small>{p.uk}</span></span>
           <span class="plan-credits">{p.credits} credits</span>
         </div>
       ))}
     </div>
-    <p class="l-note reveal">Prices in Australian dollars for the Australian edition. The New Zealand edition is priced in New Zealand dollars, from NZ$29. The UK edition is sold to businesses in pounds sterling, from £20, without VAT (the customer accounts for it under the reverse charge). Credits are used by the AI-assisted steps, such as classification and narratives.</p>
+    <p class="l-note reveal"><span class="r-au">Prices in Australian dollars, for the Australian edition.</span><span class="r-nz">Prices in New Zealand dollars, including GST, for the New Zealand edition.</span><span class="r-uk">Prices in pounds sterling, for the UK edition. It is sold to businesses only, without VAT: the customer accounts for it under the reverse charge.</span> Credits are used by the AI-assisted steps, such as classification and narratives.</p>
   </div>
 </section>
 
@@ -187,13 +221,33 @@ const plans = [
   </div>
 </section>
 
+<script is:inline>
+  // The "Prices for" switch: changes the edition shown and remembers it in this browser.
+  (function () {
+    var root = document.documentElement;
+    function mark() {
+      var r = root.getAttribute('data-region') || 'au';
+      document.querySelectorAll('[data-set-region]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-region') === r)); });
+    }
+    document.querySelectorAll('[data-set-region]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var r = b.getAttribute('data-set-region');
+        root.setAttribute('data-region', r);
+        try { localStorage.setItem('rdi-region', r); } catch (e) {}
+        mark();
+      });
+    });
+    mark();
+  })();
+</script>
+
 <!-- ── 6. Get it ───────────────────────────────────────────── -->
 <section class="l-get" id="get" aria-labelledby="get-h">
   <div class="l-wrap">
     <img class="l-icon reveal" src={u('/media/rnd-tax-workbench-icon.png')} width="128" height="128" alt="" loading="lazy">
     <h2 id="get-h" class="l-h2 reveal">Get RnD Tax Workbench.</h2>
     <p class="l-lede reveal">Three editions, each for macOS (Apple silicon and Intel), Windows 10 and 11, and Linux.</p>
-    <div class="l-cta reveal"><a class="pill" href={dl}>Download</a></div>
+    <div class="l-cta reveal"><a class="pill r-au" href={dl}>Download</a><a class="pill r-nz" href={dlNz}>Download</a><a class="pill r-uk" href={dlUk}>Download</a></div>
   </div>
 </section>
 
