@@ -163,16 +163,28 @@
 }
 
 /* Edition by region: html[data-region] is set by an inline script on the home page; Australia shows without it. */
-html:not([data-region="nz"]) .r-nz,html:not([data-region="uk"]) .r-uk,html[data-region="nz"] .r-au,html[data-region="uk"] .r-au{display:none!important}
+html:not([data-region="nz"]) .r-nz,html:not([data-region="uk"]) .r-uk,html:not([data-region="ca"]) .r-ca,html[data-region="nz"] .r-au,html[data-region="uk"] .r-au,html[data-region="ca"] .r-au{display:none!important}
 .region-switch{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:-30px auto 34px;font:500 14px/1 var(--body)}
 .region-label{color:#6e6e73;margin-right:4px}
 .region-switch button{font:inherit;padding:8px 14px;border-radius:999px;border:1px solid #d2d2d7;background:transparent;color:inherit;cursor:pointer}
 .region-switch button[aria-pressed="true"]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
 .region-switch button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 /* Text shown for every edition except one. */
-html:not([data-region="nz"]):not([data-region="uk"]) .rx-au,html[data-region="nz"] .rx-nz,html[data-region="uk"] .rx-uk{display:none!important}
+html:not([data-region="nz"]):not([data-region="uk"]):not([data-region="ca"]) .rx-au,html[data-region="nz"] .rx-nz,html[data-region="uk"] .rx-uk,html[data-region="ca"] .rx-ca{display:none!important}
 /* Films: the visitor's edition first (Australia, then New Zealand, then UK otherwise); the first one needs no edition heading. */
 .films{display:flex;flex-direction:column}
-.fb-au{order:1}.fb-nz{order:2}.fb-uk{order:3}
-html[data-region="nz"] .fb-nz,html[data-region="uk"] .fb-uk{order:0}
-html:not([data-region="nz"]):not([data-region="uk"]) .fb-au .l-film-sub,html[data-region="nz"] .fb-nz .l-film-sub,html[data-region="uk"] .fb-uk .l-film-sub{display:none}
+.fb-au{order:1}.fb-nz{order:2}.fb-uk{order:3}.fb-ca{order:4}
+html[data-region="nz"] .fb-nz,html[data-region="uk"] .fb-uk,html[data-region="ca"] .fb-ca{order:0}
+html:not([data-region="nz"]):not([data-region="uk"]):not([data-region="ca"]) .fb-au .l-film-sub,html[data-region="nz"] .fb-nz .l-film-sub,html[data-region="uk"] .fb-uk .l-film-sub,html[data-region="ca"] .fb-ca .l-film-sub{display:none}
+
+/* English / Français for Canadian visitors (the French page is /fr/). */
+.lang-switch{display:flex;width:fit-content;gap:4px;padding:4px;margin:0 auto 18px;border-radius:999px;background:rgba(255,255,255,.1);font:600 14px/1 var(--body)}
+.lang-switch a{padding:8px 16px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none}
+.lang-switch a:hover{color:#fff}
+.lang-switch a[aria-current="true"]{background:#fff;color:#000}
+.lang-switch a:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.lang-ask{display:none;margin:0 0 18px;color:rgba(255,255,255,.85);font:500 16px/1.4 var(--body)}
+.lang-ask a{color:#5eead4}
+html[data-region="ca"][data-lang-ask="fr"] .lang-ask{display:block}
+.film-alt{white-space:nowrap}
+.film-alt{text-decoration:underline;text-underline-offset:3px;color:inherit}

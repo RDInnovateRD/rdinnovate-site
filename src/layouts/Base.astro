@@ -10,14 +10,20 @@ import '../styles/global.css';
 import { business } from '../data/business';
 import { u, isProduction } from '../lib/url';
 
-interface Props { title?: string; description?: string; theme?: 'dark' | 'light'; image?: string }
-const { title, description = business.description, theme = 'light', image = '/media/home/og.jpg' } = Astro.props;
+// lang="fr": the French page for Canadian visitors (/fr/): French header, footer and metadata.
+interface Props { title?: string; description?: string; theme?: 'dark' | 'light'; image?: string; lang?: 'en' | 'fr' }
+const { title, description = business.description, theme = 'light', image = '/media/home/og.jpg', lang = 'en' } = Astro.props;
+const fr = lang === 'fr';
 const fullTitle = title ? `${title} | ${business.name}` : `${business.name} | ${business.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(u(image), Astro.site).href;
 const year = new Date().getFullYear();
 const here = Astro.url.pathname.replace(/\/+$/, '/') ;
-const isHome = here === u('/');
+const isHome = here === u('/') || here === u('/fr/');
+const homeHref = fr ? u('/fr/') : u('/');
+const downloadHref = fr ? `${business.links.blog}/workbench-canada/?lang=fr` : business.links.software;
+const enHome = new URL(u('/'), Astro.site).href;
+const frHome = new URL(u('/fr/'), Astro.site).href;
 const isConsulting = here === u('/consulting/');
 
 const org = {
@@ -44,7 +50,7 @@ const app = {
 };
 ---
 <!DOCTYPE html>
-<html lang="en-AU" data-consulting={business.consultingPage ? u('/consulting/') : undefined}>
+<html lang={fr ? 'fr-CA' : 'en-AU'} data-consulting={business.consultingPage ? u('/consulting/') : undefined}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -52,12 +58,13 @@ const app = {
 <meta name="description" content={description}>
 {!isProduction && <meta name="robots" content="noindex, nofollow">}
 <link rel="canonical" href={canonical}>
+{isHome && <><link rel="alternate" hreflang="en" href={enHome}><link rel="alternate" hreflang="fr-CA" href={frHome}><link rel="alternate" hreflang="x-default" href={enHome}></>}
 <meta property="og:site_name" content={business.name}>
 <meta property="og:title" content={title ?? business.name}>
 <meta property="og:description" content={description}>
 <meta property="og:url" content={canonical}>
 <meta property="og:type" content="website">
-<meta property="og:locale" content="en_AU">
+<meta property="og:locale" content={fr ? 'fr_CA' : 'en_AU'}>
 <meta property="og:image" content={ogImage}>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -71,30 +78,30 @@ const app = {
 <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "9ec6686bf5494ef595ae758329fb3e5c"}'></script>
 </head>
 <body class={theme === 'dark' ? 'theme-dark' : undefined}>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">{fr ? 'Aller au contenu' : 'Skip to content'}</a>
 <header class="site">
   <div class="wrap">
-    <a class="logo" href={u('/')}>R&amp;D Innovate</a>
-    <nav aria-label="Main">
-      <a href={u('/')} aria-current={isHome ? 'page' : undefined}>Workbench</a>
+    <a class="logo" href={homeHref}>R&amp;D Innovate</a>
+    <nav aria-label={fr ? 'Menu principal' : 'Main'}>
+      <a href={homeHref} aria-current={isHome ? 'page' : undefined}>Workbench</a>
       {business.consultingPage && <a href={u('/consulting/')} aria-current={isConsulting ? 'page' : undefined}>Consulting</a>}
-      <a href={business.links.blog}>Breaking R&amp;D News</a>
+      <a href={business.links.blog}>{fr ? <>Actualités R-D <span lang="en">(en anglais)</span></> : <>Breaking R&amp;D News</>}</a>
       <a href={business.links.linkedin} rel="noopener">LinkedIn</a>
-      <a class="nav-pill" href={business.links.software}>Download</a>
+      <a class="nav-pill" href={downloadHref}>{fr ? 'Télécharger' : 'Download'}</a>
     </nav>
   </div>
 </header>
 <main id="main"><slot /></main>
 <footer class="site">
   <div class="wrap">
-    <a class="logo" href={u('/')}>R&amp;D Innovate</a>
-    <nav aria-label="Footer">
-      <a href={u('/')}>RnD Tax Workbench</a>
+    <a class="logo" href={homeHref}>R&amp;D Innovate</a>
+    <nav aria-label={fr ? 'Pied de page' : 'Footer'}>
+      <a href={homeHref}>RnD Tax Workbench</a>
       {business.consultingPage && <a href={u('/consulting/')}>Consulting</a>}
       <a href={business.consultingPage ? u('/consulting/#contact') : `mailto:${business.email}`}>Contact</a>
-      <a href={business.links.blog}>Breaking R&amp;D News</a>
+      <a href={business.links.blog}>{fr ? 'Actualités R-D (en anglais)' : <>Breaking R&amp;D News</>}</a>
       <a href={`mailto:${business.email}`}>{business.email}</a>
-      <a href={u('/privacy/')}>Privacy</a>
+      <a href={u('/privacy/')}>{fr ? 'Confidentialité (en anglais)' : 'Privacy'}</a>
     </nav>
     <small>&copy; {year} {business.name}{business.abn && <> &middot; ABN {business.abn}</>}</small>
   </div>

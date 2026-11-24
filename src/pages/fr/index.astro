@@ -1,0 +1,233 @@
+---
+// Page d'accueil en français, pour les visiteurs du Canada : l'édition canadienne seulement.
+// The English home page sends Canadian visitors here when they choose French (rdi-lang = fr).
+// Same layout as the English page; screenshots and the film come from the French walkthrough.
+import Base from '../../layouts/Base.astro';
+import '../../styles/launch.css';
+import { business } from '../../data/business';
+import { latestArticles, displayDate } from '../../lib/latest';
+import { u } from '../../lib/url';
+
+const latest = await latestArticles(3);
+const dl = `${business.links.blog}/workbench-canada/?lang=fr`;
+const enHome = `${u('/')}?lang=en`;
+const film = `${business.links.blog}/media/workbench-demo-ca-fr.mp4`;
+const filmPoster = u('/media/home/film-poster-cafr.jpg');
+const filmCaptions = `${business.links.blog}/media/workbench-demo-ca-fr.fr.vtt`;
+
+const steps = [
+  { img: 'classify', n: '01', h: 'Importez les chiffres.',
+    p: 'Grand livre, balance de vérification, état des résultats, bilan, paie et feuilles de temps, en français ou en anglais, y compris en PDF.' },
+  { img: 'apportion', n: '02', h: 'Classez et répartissez.',
+    p: 'Les dépenses classées selon les lignes de dépenses de RS&DE du formulaire T661, des salaires et des matériaux aux contrats et aux dépenses en capital, avec des pourcentages de RS&DE répartis selon les feuilles de temps, la superficie, le ratio d’ETP ou l’utilisation des biens.' },
+  { img: 'ledger', n: '03', h: 'Appliquez la Loi de l’impôt sur le revenu.',
+    p: 'La méthode de remplacement ou la méthode traditionnelle, les employés déterminés, les contrats, l’aide gouvernementale et la province de chaque dépense, examinés ligne par ligne.' },
+  { img: 'summary', n: '04', h: 'Produisez les formulaires.',
+    p: 'Le formulaire T661, l’annexe 31 et les formulaires des crédits provinciaux et territoriaux, y compris ceux du Québec, en français ou en anglais, avec le raisonnement consigné.' },
+];
+// Lots de crédits de l'édition canadienne (produit SSI rdti-ca), en dollars canadiens.
+const plans = [
+  { name: 'Départ', price: 29, credits: '500' },
+  { name: 'Standard', price: 49, credits: '1 000' },
+  { name: 'Pro', price: 99, credits: '2 500' },
+];
+---
+<Base theme="dark" lang="fr"
+      title="RnD Tax Workbench — logiciel de demandes de RS&DE"
+      description="RnD Tax Workbench prépare les demandes de crédit d'impôt pour la recherche scientifique et le développement expérimental (RS&DE) sur votre propre ordinateur : importez le grand livre, la paie et les feuilles de temps, appliquez les règles et produisez le T661, l'annexe 31 et les formulaires provinciaux. Paiement à l'utilisation.">
+<script is:inline>
+  document.documentElement.classList.add('js');
+  document.documentElement.setAttribute('data-region', 'ca');
+</script>
+
+<!-- ── 1. Héros ────────────────────────────────────────────── -->
+<section class="l-hero" id="top">
+  <div class="l-hero-copy">
+    <div class="lang-switch lang-switch-fr reveal-load" role="group" aria-label="Langue / Language">
+      <a href={enHome} lang="en" data-set-lang="en">English</a>
+      <a href={u('/fr/')} aria-current="true" data-set-lang="fr">Français</a>
+    </div>
+    <p class="l-eyebrow reveal-load">Maintenant au Canada, en français et en anglais</p>
+    <h1 class="l-title reveal-load">RnD Tax Workbench</h1>
+    <p class="l-tag reveal-load">Les demandes de crédit d&rsquo;impôt pour la R-D, réinventées.</p>
+    <div class="l-cta reveal-load">
+      <a class="pill" href={dl}>Télécharger</a>
+      <a class="pill pill-ghost" href="#film">Voir le film <span aria-hidden="true">&#9654;</span></a>
+    </div>
+    <p class="l-avail reveal-load">Pour macOS, Windows et Linux. Paiement à l&rsquo;utilisation à partir de 29&nbsp;$&nbsp;CA, pour les entreprises.</p>
+  </div>
+  <div class="l-stage" aria-hidden="false">
+    <div class="l-glow" aria-hidden="true"></div>
+    <figure class="mac" id="heroMac">
+      <div class="mac-lid">
+        <div class="mac-screen">
+          <img src={u('/media/home/film-poster-cafr.jpg')} width="1600" height="900"
+               alt="RnD Tax Workbench Canada affichant le sommaire d'une demande de RS&DE type : le crédit d'impôt à l'investissement fédéral, le remboursement et les crédits provinciaux"
+               fetchpriority="high" decoding="async">
+        </div>
+      </div>
+      <div class="mac-base" aria-hidden="true"><span></span></div>
+    </figure>
+  </div>
+</section>
+
+<!-- ── 2. Cinq raisons ─────────────────────────────────────── -->
+<section class="l-why" aria-labelledby="why-h">
+  <div class="l-wrap">
+    <h2 id="why-h" class="l-h2 reveal">Pourquoi RnD Tax Workbench?</h2>
+    <div class="bento">
+      <article class="tile t-fast reveal">
+        <span class="t-n">01</span>
+        <h3>Rapide.</h3>
+        <p>Du grand livre, de la paie et des feuilles de temps à une demande de RS&amp;DE terminée et à ses formulaires de l&rsquo;ARC, sans des semaines d&rsquo;allers-retours.</p>
+      </article>
+      <article class="tile t-pay reveal">
+        <span class="t-n">02</span>
+        <h3>Paiement à l&rsquo;utilisation.</h3>
+        <p class="t-big"><span class="grad">29&nbsp;$&nbsp;CA</span></p>
+        <p>Des crédits, et non des milliers de dollars prélevés en pourcentage de votre remboursement.</p>
+      </article>
+      <article class="tile t-review reveal">
+        <span class="t-n">03</span>
+        <h3>Conçu pour résister à un examen.</h3>
+        <p>Les articles 37 et 127 de la Loi de l&rsquo;impôt sur le revenu dans chaque calcul, de la méthode de remplacement et des employés déterminés aux contrats, aux dépenses en capital et aux crédits provinciaux, y compris ceux du Québec.</p>
+      </article>
+      <article class="tile t-data reveal">
+        <span class="t-n">04</span>
+        <h3>Vos données vous appartiennent.</h3>
+        <p>Les données de la demande sont conservées sur votre propre ordinateur, et non sur des serveurs infonuagiques distants. Seul ce dont une étape d&rsquo;IA a besoin est envoyé pour traitement.</p>
+      </article>
+      <article class="tile t-acct reveal">
+        <span class="t-n">05</span>
+        <h3>Conçu aussi pour les comptables.</h3>
+        <p>Un seul outil pour les demandes de tous vos clients, année après année.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── 3. Fonctionnement ───────────────────────────────────── -->
+<section class="l-steps" aria-labelledby="steps-h">
+  <div class="l-wrap">
+    <h2 id="steps-h" class="l-h2 reveal">Du grand livre à la demande.</h2>
+    <p class="l-lede reveal">Quatre étapes, sur votre propre ordinateur.</p>
+  </div>
+  <div class="rail" tabindex="0" aria-label="Fonctionnement, en quatre étapes">
+    {steps.map((s) => (
+      <figure class="step reveal">
+        <div class="step-shot">
+          <img src={u(`/media/home/${s.img}-cafr.jpg`)} width="1920" height="1080" loading="lazy" decoding="async"
+               alt={`RnD Tax Workbench Canada : ${s.h.replace('.', '')}`}>
+        </div>
+        <figcaption><span class="step-n">{s.n}</span><span><strong>{s.h}</strong> {s.p}</span></figcaption>
+      </figure>
+    ))}
+  </div>
+  <div class="rail-nav l-wrap">
+    <button type="button" class="rail-btn" data-dir="-1" aria-label="Étape précédente">&lsaquo;</button>
+    <button type="button" class="rail-btn" data-dir="1" aria-label="Étape suivante">&rsaquo;</button>
+  </div>
+</section>
+
+<!-- ── 4. Tarifs ───────────────────────────────────────────── -->
+<section class="l-price" aria-labelledby="price-h">
+  <div class="l-wrap">
+    <h2 id="price-h" class="l-h2 reveal">Une tarification sans commission.</h2>
+    <p class="l-lede reveal">Achetez des crédits au besoin. Aucun abonnement, et aucun pourcentage de votre remboursement.</p>
+    <div class="plans">
+      {plans.map((p) => (
+        <div class="plan reveal">
+          <span class="plan-name">{p.name}</span>
+          <span class="plan-price">{p.price}<small>&nbsp;$&nbsp;CA</small></span>
+          <span class="plan-credits">{p.credits} crédits</span>
+        </div>
+      ))}
+    </div>
+    <p class="l-note reveal">Prix en dollars canadiens, pour l&rsquo;édition canadienne. Elle est vendue uniquement aux entreprises : indiquez votre numéro de TPS/TVH (et, au Québec, votre numéro de TVQ) au paiement. Aucune TPS/TVH ni TVQ n&rsquo;est facturée. Les crédits sont utilisés par les étapes assistées par l&rsquo;IA, comme le classement et les descriptions des travaux.</p>
+  </div>
+</section>
+
+<!-- ── 5. Le film ──────────────────────────────────────────── -->
+<section class="l-film" id="film" aria-labelledby="film-h">
+  <div class="l-wrap">
+    <h2 id="film-h" class="l-h2 reveal">Voyez-le à l&rsquo;œuvre.</h2>
+    <p class="l-lede reveal">Une demande de RS&amp;DE complète pour une société ontarienne qui a un laboratoire au Québec, du tableau de bord au formulaire T661, à l&rsquo;annexe 31 et aux formulaires des crédits provinciaux. Environ onze minutes. <a class="film-alt" href={`${enHome}#film-ca`} lang="en" data-set-lang="en">English version</a></p>
+    <div class="film reveal">
+      <video controls preload="none" playsinline crossorigin="anonymous" poster={filmPoster} width="1920" height="1080">
+        <source src={film} type="video/mp4">
+        <track kind="captions" src={filmCaptions} srclang="fr" label="Français">
+        <a href={film}>Voir la visite guidée en vidéo</a>
+      </video>
+    </div>
+  </div>
+</section>
+
+<!-- ── 6. Téléchargement ───────────────────────────────────── -->
+<section class="l-get" id="get" aria-labelledby="get-h">
+  <div class="l-wrap">
+    <img class="l-icon reveal" src={u('/media/rnd-tax-workbench-icon.png')} width="128" height="128" alt="" loading="lazy">
+    <h2 id="get-h" class="l-h2 reveal">Obtenez RnD Tax Workbench.</h2>
+    <p class="l-lede reveal">L&rsquo;édition canadienne, pour macOS (Apple silicon et Intel), Windows 10 et 11, et Linux.</p>
+    <div class="l-cta reveal"><a class="pill" href={dl}>Télécharger</a></div>
+  </div>
+</section>
+
+<!-- ── 7. Actualités ───────────────────────────────────────── -->
+{latest.length > 0 && (
+  <section class="block" aria-labelledby="latest-h">
+    <div class="wrap">
+      <div class="head-row">
+        <h2 id="latest-h">Actualités R-D <small>(articles en anglais)</small></h2>
+        <a class="more-link" href={business.links.blog}>Tous les articles &rarr;</a>
+      </div>
+      <div class="cards" lang="en">
+        {latest.map((a) => (
+          <a class="card" href={a.url}>
+            <span class="meta">{[a.category, displayDate(a.date)].filter(Boolean).join(' · ')}</span>
+            <h3>{a.title}</h3>
+            {a.summary && <p>{a.summary}</p>}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<script is:inline>
+(function () {
+  // English / Français : le choix est gardé dans ce navigateur.
+  document.querySelectorAll('[data-set-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('rdi-lang', a.getAttribute('data-set-lang')); } catch (e) {} });
+  });
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = document.querySelectorAll('.reveal');
+  if (calm || !('IntersectionObserver' in window)) {
+    els.forEach(function (e) { e.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (e) { io.observe(e); });
+  }
+  var rail = document.querySelector('.rail');
+  document.querySelectorAll('.rail-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var step = rail.querySelector('.step');
+      rail.scrollBy({ left: (+b.dataset.dir) * (step ? step.offsetWidth + 26 : 600), behavior: calm ? 'auto' : 'smooth' });
+    });
+  });
+  var mac = document.getElementById('heroMac');
+  if (!mac || calm) { if (mac) mac.style.setProperty('--p', 1); return; }
+  var ticking = false;
+  function update() {
+    ticking = false;
+    var r = mac.getBoundingClientRect(), vh = window.innerHeight;
+    var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
+    mac.style.setProperty('--p', p.toFixed(3));
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</Base>

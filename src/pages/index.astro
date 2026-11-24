@@ -12,6 +12,7 @@ const latest = await latestArticles(3);
 const dl = business.links.software;
 const dlNz = `${business.links.blog}/workbench-nz/`;
 const dlUk = `${business.links.blog}/workbench-uk/`;
+const dlCa = `${business.links.blog}/workbench-canada/?lang=en`;
 const film = `${business.links.blog}/media/workbench-demo.mp4`;
 const filmPoster = u('/media/home/film-poster.jpg');
 const filmCaptions = `${business.links.blog}/media/workbench-demo.en.vtt`;
@@ -21,46 +22,56 @@ const filmNzCaptions = `${business.links.blog}/media/workbench-demo-nz.en.vtt`;
 const filmUk = `${business.links.blog}/media/workbench-demo-uk.mp4`;
 const filmUkPoster = u('/media/home/film-poster-uk.jpg');
 const filmUkCaptions = `${business.links.blog}/media/workbench-demo-uk.en.vtt`;
+const filmCa = `${business.links.blog}/media/workbench-demo-ca.mp4`;
+const filmCaPoster = u('/media/home/film-poster-ca.jpg');
+const filmCaCaptions = `${business.links.blog}/media/workbench-demo-ca.en.vtt`;
+const frHome = u('/fr/');
 
 // Steps: screenshots and words follow the visitor's edition (<img>-nz.jpg / -uk.jpg are stills from those editions' walkthrough films).
 type StepText = { h: string; p: string };
-const steps: Array<{ img: string; n: string; au: StepText; nz: StepText; uk: StepText }> = [
+const steps: Array<{ img: string; n: string; au: StepText; nz: StepText; uk: StepText; ca: StepText }> = [
   { img: 'classify', n: '01',
     au: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' },
     nz: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' },
-    uk: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' } },
+    uk: { h: 'Bring in the numbers.', p: 'General ledger, profit and loss, balance sheet, trial balance, payroll and timesheets, including PDFs.' },
+    ca: { h: 'Bring in the numbers.', p: 'General ledger, trial balance, income statement, balance sheet, payroll and timesheets, in English or French, including PDFs.' } },
   { img: 'apportion', n: '02',
     au: { h: 'Classify and apportion.', p: 'Expenditure sorted across 19 categories, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' },
     nz: { h: 'Classify and apportion.', p: 'Expenditure sorted into the categories subpart LY recognises, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' },
-    uk: { h: 'Classify and apportion.', p: 'Costs sorted into the qualifying categories of Part 13, from staff and externally provided workers to software, data and cloud, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' } },
+    uk: { h: 'Classify and apportion.', p: 'Costs sorted into the qualifying categories of Part 13, from staff and externally provided workers to software, data and cloud, with R&D percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' },
+    ca: { h: 'Classify and apportion.', p: 'Costs sorted into the SR&ED expenditure lines of Form T661, from salaries and materials to contracts and capital, with SR&ED percentages apportioned by timesheet, floor space, FTE ratio or asset usage.' } },
   { img: 'ledger', n: '03',
     au: { h: 'Apply Division 355.', p: 'Feedstock adjustments, associate payment timing, grants, overseas work and s 355-225 exclusions, worked through line by line.' },
     nz: { h: 'Apply subpart LY.', p: 'Eligibility, General Approval, contractors, feedstock and grants, worked through line by line.' },
-    uk: { h: 'Apply Part 13.', p: 'Merged RDEC or ERIS, the PAYE cap, subcontractors and externally provided workers, and the overseas restriction, worked through line by line.' } },
+    uk: { h: 'Apply Part 13.', p: 'Merged RDEC or ERIS, the PAYE cap, subcontractors and externally provided workers, and the overseas restriction, worked through line by line.' },
+    ca: { h: 'Apply the Income Tax Act.', p: 'The proxy or traditional method, specified employees, contracts, government assistance and each cost\'s province, worked through line by line.' } },
   { img: 'summary', n: '04',
     au: { h: 'Produce the schedule.', p: 'A working-paper schedule with the reasoning recorded, plus a compliance check before you hand it over.' },
     nz: { h: 'Produce the workpaper.', p: 'The supplementary return workpaper with the reasoning recorded, plus a compliance check before you hand it over.' },
-    uk: { h: 'Produce the forms.', p: 'The claim notification and additional information form drafts and the CT600 and CT600L figures, with the reasoning recorded.' } },
+    uk: { h: 'Produce the forms.', p: 'The claim notification and additional information form drafts and the CT600 and CT600L figures, with the reasoning recorded.' },
+    ca: { h: 'Produce the forms.', p: 'Form T661, Schedule 31 and the provincial and territorial credit forms, including Quebec, in English or French, with the reasoning recorded.' } },
 ];
 // Credit packs per edition (SSI products rdti / rdti-nz / rdti-uk). The page shows the visitor's
 // edition: picked from the browser's time zone, or chosen with the switch on the pricing section.
 // Without JavaScript the Australian prices show.
 const plans = [
-  { name: 'Starter', au: 29, nz: 29, uk: 20, credits: '500' },
-  { name: 'Standard', au: 49, nz: 49, uk: 35, credits: '1,000' },
-  { name: 'Pro', au: 99, nz: 99, uk: 70, credits: '2,500' },
+  { name: 'Starter', au: 29, nz: 29, uk: 20, ca: 29, credits: '500' },
+  { name: 'Standard', au: 49, nz: 49, uk: 35, ca: 49, credits: '1,000' },
+  { name: 'Pro', au: 99, nz: 99, uk: 70, ca: 99, credits: '2,500' },
 ];
 ---
 <Base theme="dark"
       title="RnD Tax Workbench — R&D Tax Claims software"
-      description="RnD Tax Workbench prepares Australian and New Zealand R&D Tax Incentive claims and UK R&D tax relief claims on your own machine. Import ledgers, payroll and timesheets, apply the rules and produce a schedule. Pay as you go.">
-<script is:inline>
+      description="RnD Tax Workbench prepares Australian and New Zealand R&D Tax Incentive claims, UK R&D tax relief claims and Canadian SR&ED claims on your own machine. Import ledgers, payroll and timesheets, apply the rules and produce a schedule. Pay as you go.">
+<script is:inline define:vars={{ frHome }}>
   // Old one-page links (/#about, /#contact) now live on the Consulting page.
   document.documentElement.classList.add('js');
-  // Edition by where the visitor is: ?region= (au, nz, uk), then a saved choice, then the browser's
+  // Edition by where the visitor is: ?region= (au, nz, uk, ca), then a saved choice, then the browser's
   // time zone, then its language; Australia otherwise. Nothing leaves the browser.
+  // Canadian visitors choose English or French: French is the page at /fr/ (choice kept as rdi-lang).
   (function () {
-    var ok = { au: 1, nz: 1, uk: 1 }, r = null;
+    var ok = { au: 1, nz: 1, uk: 1, ca: 1 }, r = null, lang = null;
+    try { var ql = new URLSearchParams(location.search).get('lang'); if (ql === 'en' || ql === 'fr') { lang = ql; localStorage.setItem('rdi-lang', ql); } } catch (e) {}
     try { var q = new URLSearchParams(location.search).get('region'); if (q && ok[q.toLowerCase()]) r = q.toLowerCase(); } catch (e) {}
     if (!r) { try { var saved = localStorage.getItem('rdi-region'); if (saved && ok[saved]) r = saved; } catch (e) {} }
     if (!r) {
@@ -69,13 +80,20 @@ const plans = [
       if (/^Australia\//.test(tz) || tz === 'Antarctica/Macquarie') r = 'au';
       else if (tz === 'Pacific/Auckland' || tz === 'Pacific/Chatham' || tz === 'NZ' || tz === 'NZ-CHAT') r = 'nz';
       else if (tz === 'Europe/London' || tz === 'Europe/Belfast' || tz === 'GB' || tz === 'GB-Eire') r = 'uk';
+      else if (/^Canada\//.test(tz) || /^America\/(Toronto|Montreal|Nipigon|Thunder_Bay|Iqaluit|Pangnirtung|Rankin_Inlet|Resolute|Cambridge_Bay|Atikokan|Coral_Harbour|Winnipeg|Rainy_River|Regina|Swift_Current|Edmonton|Yellowknife|Inuvik|Dawson_Creek|Fort_Nelson|Creston|Whitehorse|Dawson|Vancouver|Halifax|Glace_Bay|Moncton|Goose_Bay|St_Johns|Blanc-Sablon)$/.test(tz)) r = 'ca';
     }
+    var nl = (navigator.language || '').toLowerCase();
     if (!r) {
-      var lang = (navigator.language || '').toLowerCase();
-      r = lang === 'en-nz' || lang === 'mi-nz' ? 'nz' : lang === 'en-gb' ? 'uk' : 'au';
+      r = nl === 'en-nz' || nl === 'mi-nz' ? 'nz' : nl === 'en-gb' ? 'uk' : nl === 'en-ca' || nl === 'fr-ca' ? 'ca' : 'au';
     }
     document.documentElement.setAttribute('data-region', r);
-    document.documentElement.setAttribute('lang', r === 'nz' ? 'en-NZ' : r === 'uk' ? 'en-GB' : 'en-AU');
+    document.documentElement.setAttribute('lang', r === 'nz' ? 'en-NZ' : r === 'uk' ? 'en-GB' : r === 'ca' ? 'en-CA' : 'en-AU');
+    if (r === 'ca') {
+      if (!lang) { try { var sl = localStorage.getItem('rdi-lang'); if (sl === 'en' || sl === 'fr') lang = sl; } catch (e) {} }
+      if (lang === 'fr') { location.replace(frHome + location.hash); return; }
+      // No choice yet: offer French prominently to French-speaking browsers.
+      if (!lang) document.documentElement.setAttribute('data-lang-ask', /^fr\b/.test(nl) ? 'fr' : 'en');
+    }
   })();
   (function () {
     var h = location.hash;
@@ -89,18 +107,25 @@ const plans = [
 <!-- ── 1. Hero ─────────────────────────────────────────────── -->
 <section class="l-hero" id="top">
   <div class="l-hero-copy">
-    <p class="l-eyebrow reveal-load">Now for Australia, New Zealand and the United Kingdom</p>
+    <div class="lang-switch r-ca reveal-load" role="group" aria-label="Language / Langue">
+      <a href="?lang=en" aria-current="true" lang="en" data-set-lang="en">English</a>
+      <a href={frHome} lang="fr" data-set-lang="fr">Français</a>
+    </div>
+    <p class="lang-ask reveal-load" lang="fr">Ce site est aussi offert en français. <a href={frHome} data-set-lang="fr">Voir en français</a></p>
+    <p class="l-eyebrow reveal-load">Now for Australia, New Zealand, the United Kingdom and Canada</p>
     <h1 class="l-title reveal-load">RnD Tax Workbench</h1>
     <p class="l-tag reveal-load">The R&amp;D Tax Claims, reimagined.</p>
     <div class="l-cta reveal-load">
       <a class="pill r-au" href={dl}>Download</a>
       <a class="pill r-nz" href={dlNz}>Download</a>
       <a class="pill r-uk" href={dlUk}>Download</a>
+      <a class="pill r-ca" href={dlCa}>Download</a>
       <a class="pill pill-ghost r-au" href="#film">Watch the film <span aria-hidden="true">&#9654;</span></a>
       <a class="pill pill-ghost r-nz" href="#film-nz">Watch the film <span aria-hidden="true">&#9654;</span></a>
       <a class="pill pill-ghost r-uk" href="#film-uk">Watch the film <span aria-hidden="true">&#9654;</span></a>
+      <a class="pill pill-ghost r-ca" href="#film-ca">Watch the film <span aria-hidden="true">&#9654;</span></a>
     </div>
-    <p class="l-avail reveal-load">For macOS, Windows and Linux. Pay as you go from <span class="r-au">A$29</span><span class="r-nz">NZ$29 including GST</span><span class="r-uk">£20 excluding VAT</span>.</p>
+    <p class="l-avail reveal-load">For macOS, Windows and Linux. Pay as you go from <span class="r-au">A$29</span><span class="r-nz">NZ$29 including GST</span><span class="r-uk">£20 excluding VAT</span><span class="r-ca">CA$29, for businesses</span>.</p>
   </div>
   <div class="l-stage" aria-hidden="false">
     <div class="l-glow" aria-hidden="true"></div>
@@ -115,6 +140,9 @@ const plans = [
                decoding="async">
           <img class="r-uk" src={u('/media/home/film-poster-uk.jpg')} width="1600" height="900" loading="lazy"
                alt="RnD Tax Workbench UK showing the qualifying expenditure and the merged RDEC computation for a sample claim"
+               decoding="async">
+          <img class="r-ca" src={u('/media/home/film-poster-ca.jpg')} width="1600" height="900" loading="lazy"
+               alt="RnD Tax Workbench Canada showing the summary of a sample SR&ED claim: the federal investment tax credit, the refund and the provincial credits"
                decoding="async">
         </div>
       </div>
@@ -131,18 +159,18 @@ const plans = [
       <article class="tile t-fast reveal">
         <span class="t-n">01</span>
         <h3>Fast.</h3>
-        <p>Ledgers, payroll and timesheets to a <span class="r-au">finished claim schedule</span><span class="r-nz">finished claim workpaper</span><span class="r-uk">finished claim and its HMRC forms</span>, without weeks of back-and-forth.</p>
+        <p>Ledgers, payroll and timesheets to a <span class="r-au">finished claim schedule</span><span class="r-nz">finished claim workpaper</span><span class="r-uk">finished claim and its HMRC forms</span><span class="r-ca">finished SR&amp;ED claim and its CRA forms</span>, without weeks of back-and-forth.</p>
       </article>
       <article class="tile t-pay reveal">
         <span class="t-n">02</span>
         <h3>Pay as you go.</h3>
-        <p class="t-big"><span class="grad"><span class="r-au">A$29</span><span class="r-nz">NZ$29</span><span class="r-uk">£20</span></span></p>
+        <p class="t-big"><span class="grad"><span class="r-au">A$29</span><span class="r-nz">NZ$29</span><span class="r-uk">£20</span><span class="r-ca">CA$29</span></span></p>
         <p>Credits, not thousands of <span class="rx-uk">dollars taken as a percentage of your refund</span><span class="r-uk">pounds taken as a percentage of your claim</span>.</p>
       </article>
       <article class="tile t-review reveal">
         <span class="t-n">03</span>
         <h3>Built to stand up to review.</h3>
-        <p><span class="r-au">Division 355 of the Income Tax Assessment Act 1997 in every calculation, from feedstock and grants to associates and overseas work.</span><span class="r-nz">Subpart LY of the Income Tax Act 2007 in every calculation, from eligibility and General Approval to contractors, feedstock and grants.</span><span class="r-uk">Part 13 of the Corporation Tax Act 2009 in every calculation, from merged RDEC and ERIS to the PAYE cap, subcontractors and the overseas restriction.</span></p>
+        <p><span class="r-au">Division 355 of the Income Tax Assessment Act 1997 in every calculation, from feedstock and grants to associates and overseas work.</span><span class="r-nz">Subpart LY of the Income Tax Act 2007 in every calculation, from eligibility and General Approval to contractors, feedstock and grants.</span><span class="r-uk">Part 13 of the Corporation Tax Act 2009 in every calculation, from merged RDEC and ERIS to the PAYE cap, subcontractors and the overseas restriction.</span><span class="r-ca">Sections 37 and 127 of the Income Tax Act in every calculation, from the proxy method and specified employees to contracts, capital and the provincial credits, Quebec included.</span></p>
       </article>
       <article class="tile t-data reveal">
         <span class="t-n">04</span>
@@ -161,19 +189,19 @@ const plans = [
 <!-- ── 3. How it works ─────────────────────────────────────── -->
 <section class="l-steps" aria-labelledby="steps-h">
   <div class="l-wrap">
-    <h2 id="steps-h" class="l-h2 reveal">From ledger to <span class="r-au">schedule</span><span class="r-nz">workpaper</span><span class="r-uk">claim</span>.</h2>
+    <h2 id="steps-h" class="l-h2 reveal">From ledger to <span class="r-au">schedule</span><span class="r-nz">workpaper</span><span class="r-uk">claim</span><span class="r-ca">claim</span>.</h2>
     <p class="l-lede reveal">Four steps, on your own machine.</p>
   </div>
   <div class="rail" tabindex="0" aria-label="How it works, four steps">
     {steps.map((s) => (
       <figure class="step reveal">
         <div class="step-shot">
-          {(['au', 'nz', 'uk'] as const).map((r) => (
+          {(['au', 'nz', 'uk', 'ca'] as const).map((r) => (
             <img class={`r-${r}`} src={u(`/media/home/${s.img}${r === 'au' ? '' : `-${r}`}.jpg`)} width="1920" height="1080" loading="lazy" decoding="async"
-                 alt={`RnD Tax Workbench${r === 'nz' ? ' NZ' : r === 'uk' ? ' UK' : ''}: ${s[r].h.replace('.', '')}`}>
+                 alt={`RnD Tax Workbench${r === 'nz' ? ' NZ' : r === 'uk' ? ' UK' : r === 'ca' ? ' Canada' : ''}: ${s[r].h.replace('.', '')}`}>
           ))}
         </div>
-        <figcaption><span class="step-n">{s.n}</span>{(['au', 'nz', 'uk'] as const).map((r) => (
+        <figcaption><span class="step-n">{s.n}</span>{(['au', 'nz', 'uk', 'ca'] as const).map((r) => (
           <span class={`r-${r}`}><strong>{s[r].h}</strong> {s[r].p}</span>
         ))}</figcaption>
       </figure>
@@ -195,17 +223,18 @@ const plans = [
       <button type="button" data-set-region="au">Australia</button>
       <button type="button" data-set-region="nz">New Zealand</button>
       <button type="button" data-set-region="uk">United Kingdom</button>
+      <button type="button" data-set-region="ca">Canada</button>
     </div>
     <div class="plans">
       {plans.map((p) => (
         <div class="plan reveal">
           <span class="plan-name">{p.name}</span>
-          <span class="plan-price"><span class="r-au"><small>A$</small>{p.au}</span><span class="r-nz"><small>NZ$</small>{p.nz}</span><span class="r-uk"><small>£</small>{p.uk}</span></span>
+          <span class="plan-price"><span class="r-au"><small>A$</small>{p.au}</span><span class="r-nz"><small>NZ$</small>{p.nz}</span><span class="r-uk"><small>£</small>{p.uk}</span><span class="r-ca"><small>CA$</small>{p.ca}</span></span>
           <span class="plan-credits">{p.credits} credits</span>
         </div>
       ))}
     </div>
-    <p class="l-note reveal"><span class="r-au">Prices in Australian dollars, for the Australian edition.</span><span class="r-nz">Prices in New Zealand dollars, including GST, for the New Zealand edition.</span><span class="r-uk">Prices in pounds sterling, for the UK edition. It is sold to businesses only, without VAT: the customer accounts for it under the reverse charge.</span> Credits are used by the AI-assisted steps, such as classification and narratives.</p>
+    <p class="l-note reveal"><span class="r-au">Prices in Australian dollars, for the Australian edition.</span><span class="r-nz">Prices in New Zealand dollars, including GST, for the New Zealand edition.</span><span class="r-uk">Prices in pounds sterling, for the UK edition. It is sold to businesses only, without VAT: the customer accounts for it under the reverse charge.</span><span class="r-ca">Prices in Canadian dollars, for the Canadian edition. It is sold to businesses only: give your GST/HST number (and, in Quebec, your QST number) at checkout. No GST/HST or QST is charged.</span> Credits are used by the AI-assisted steps, such as classification and narratives.</p>
   </div>
 </section>
 
@@ -248,11 +277,26 @@ const plans = [
           </video>
         </div>
       </div>
+      <div class="film-block fb-ca" id="film-ca">
+        <h3 class="l-film-sub reveal">Canadian edition</h3>
+        <p class="l-lede reveal"><span class="r-ca">A full SR&amp;ED claim for an Ontario corporation with a Quebec lab, from sign-up to Form T661, Schedule 31 and the provincial credit forms. About nine minutes.</span><span class="rx-ca">The same walkthrough for a Canadian SR&amp;ED claim, from sign-up to Form T661, Schedule 31 and the provincial credit forms. About nine minutes.</span> <a class="film-alt" href={`${frHome}#film`} lang="fr">Version française</a></p>
+        <div class="film reveal">
+          <video controls preload="none" playsinline crossorigin="anonymous" poster={filmCaPoster} width="1920" height="1080">
+            <source src={filmCa} type="video/mp4">
+            <track kind="captions" src={filmCaCaptions} srclang="en" label="English">
+            <a href={filmCa}>Watch the Canadian walkthrough video</a>
+          </video>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <script is:inline>
+  // English / Français (Canadian visitors): remember the choice in this browser.
+  document.querySelectorAll('[data-set-lang]').forEach(function (a) {
+    a.addEventListener('click', function () { try { localStorage.setItem('rdi-lang', a.getAttribute('data-set-lang')); } catch (e) {} });
+  });
   // The "Prices for" switch: changes the edition shown and remembers it in this browser.
   (function () {
     var root = document.documentElement;
@@ -277,8 +321,8 @@ const plans = [
   <div class="l-wrap">
     <img class="l-icon reveal" src={u('/media/rnd-tax-workbench-icon.png')} width="128" height="128" alt="" loading="lazy">
     <h2 id="get-h" class="l-h2 reveal">Get RnD Tax Workbench.</h2>
-    <p class="l-lede reveal">Three editions, each for macOS (Apple silicon and Intel), Windows 10 and 11, and Linux.</p>
-    <div class="l-cta reveal"><a class="pill r-au" href={dl}>Download</a><a class="pill r-nz" href={dlNz}>Download</a><a class="pill r-uk" href={dlUk}>Download</a></div>
+    <p class="l-lede reveal">Four editions, each for macOS (Apple silicon and Intel), Windows 10 and 11, and Linux.</p>
+    <div class="l-cta reveal"><a class="pill r-au" href={dl}>Download</a><a class="pill r-nz" href={dlNz}>Download</a><a class="pill r-uk" href={dlUk}>Download</a><a class="pill r-ca" href={dlCa}>Download</a></div>
   </div>
 </section>
 
