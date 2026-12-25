@@ -26,6 +26,7 @@ const downloadHref = fr ? `${business.links.blog}/workbench-canada/?lang=fr` : b
 const enHome = new URL(u('/'), Astro.site).href;
 const frHome = new URL(u('/fr/'), Astro.site).href;
 const isConsulting = here === u('/consulting/');
+const isStudy = here === u('/study/');
 
 const org = {
   '@context': 'https://schema.org',
@@ -87,6 +88,7 @@ const app = {
       <a href={homeHref} aria-current={isHome ? 'page' : undefined}>Workbench</a>
       {business.consultingPage && <a href={u('/consulting/')} aria-current={isConsulting ? 'page' : undefined}>Consulting</a>}
       <a href={business.links.blog}>{fr ? <>Actualités R-D <span lang="en">(en anglais)</span></> : <>Breaking R&amp;D News</>}</a>
+      <a href={u('/study/')} aria-current={isStudy ? 'page' : undefined}>{fr ? <>Études <span lang="en">(en anglais)</span></> : 'Study'}</a>
       <a href={business.links.linkedin} rel="noopener">LinkedIn</a>
       <a class="nav-pill" href={downloadHref}>{fr ? 'Télécharger' : 'Download'}</a>
     </nav>
@@ -101,6 +103,7 @@ const app = {
       {business.consultingPage && <a href={u('/consulting/')}>Consulting</a>}
       <a href={business.consultingPage ? u('/consulting/#contact') : `mailto:${business.email}`}>Contact</a>
       <a href={business.links.blog}>{fr ? 'Actualités R-D (en anglais)' : <>Breaking R&amp;D News</>}</a>
+      <a href={u('/study/')}>{fr ? 'Études (en anglais)' : 'Study'}</a>
       <a href={`mailto:${business.email}`}>{business.email}</a>
       <a href={u('/privacy/')}>{fr ? 'Confidentialité (en anglais)' : 'Privacy'}</a>
     </nav>

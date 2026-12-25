@@ -1,7 +1,6 @@
 ---
-// Unlisted study-apps page (/study/). For now it offers the HSC Practice app; IB, Cambridge and other
-// curricula can be added as sections later. Not in the menu, footer, sitemap or robots.txt,
-// and marked noindex. Installers and subject packs live in GitHub releases on
+// Study page (/study/), linked as "Study" in the site menu and footer. For now it offers the HSC Practice app;
+// IB, Cambridge and other curricula can be added as sections later. Installers and subject packs live in GitHub releases on
 // RDInnovateRD/hsc-practice-downloads. Bump `version` (and the sizes) for each new app release.
 import Base from '../layouts/Base.astro';
 
@@ -14,7 +13,7 @@ const downloads = [
   { os: 'Windows', chip: 'Windows 10 or 11', file: `HSC-Practice-${version}-windows-setup.exe`, size: '83 MB' },
 ];
 ---
-<Base title="Study" description="Download the HSC Practice app for Mac or Windows: free HSC chapters, past papers and quizzes, with optional AI marking." noindex>
+<Base title="Study" description="Download the HSC Practice app for Mac or Windows: free HSC chapters, past papers and quizzes, with optional AI marking.">
 <div class="wrap hsc">
   <section class="hsc-hero">
     <p class="hsc-eyebrow">Study · HSC Practice app · version {version}</p>
