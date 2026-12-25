@@ -4,9 +4,21 @@
 // RDInnovateRD/hsc-practice-downloads. Bump `version` (and the sizes) for each new app release.
 import Base from '../layouts/Base.astro';
 
-const version = '1.2.0';
+const version = '1.3.0';
 const repo = 'https://github.com/RDInnovateRD/hsc-practice-downloads';
 const dl = (f: string) => `${repo}/releases/download/v${version}/${f}`;
+// Subject content, grouped by curriculum. Ids match the pack ids (<curriculum>-<subject>); the app's
+// Settings button for each is labelled like HSC_Physics. Add IB, Cambridge, … as new groups.
+const curricula = [
+  {
+    name: 'HSC', full: 'NSW Higher School Certificate',
+    subjects: [
+      { id: 'hsc-physics', button: 'HSC_Physics', title: 'Physics', live: true, size: '72 MB', detail: '37 chapters with animations · 10 past papers · 542 questions with NESA answers' },
+      { id: 'hsc-chemistry', button: 'HSC_Chemistry', title: 'Chemistry', live: false },
+      { id: 'hsc-maths', button: 'HSC_Maths', title: 'Mathematics', live: false },
+    ],
+  },
+];
 const downloads = [
   { os: 'Mac', chip: 'Apple chip (M1 or later)', file: `Revo-${version}-mac-arm64.dmg`, size: '100 MB' },
   { os: 'Mac', chip: 'Intel chip', file: `Revo-${version}-mac-x64.dmg`, size: '107 MB' },
@@ -33,11 +45,27 @@ const downloads = [
   </section>
   <p class="hsc-small">Not sure which Mac you have? Click the Apple menu  → About This Mac and look at "Chip" or "Processor".</p>
 
-  <section class="hsc-steps">
-    <h2>Subjects</h2>
-    <p>After installing, open <strong>Settings</strong> (the cog at the top right) and choose <strong>Install</strong> next to a subject.
-    HSC Physics is available now (about 72 MB). HSC Chemistry and HSC Mathematics are on the way and will appear there when ready.</p>
+  <section class="hsc-subjects" aria-label="Subjects">
+    <h2 class="hsc-h2">Subjects</h2>
+    <p>Revo downloads each subject's content for you. Open <strong>Settings</strong> (the cog at the top right) and press the subject's button.</p>
+    {curricula.map((c) => (
+      <div class="hsc-curr">
+        <h3>{c.name} <span>{c.full}</span></h3>
+        <div class="hsc-subgrid">
+          {c.subjects.map((x) => (
+            <div class={x.live ? 'hsc-sub' : 'hsc-sub soon'} id={x.id}>
+              <div class="hsc-subhead"><strong>{x.title}</strong><code>{x.id}</code></div>
+              {x.live
+                ? <><p>{x.detail}</p><p class="hsc-btnline">In Revo: Settings → <span class="hsc-pbtn">{x.button}</span> · {x.size}</p></>
+                : <><p>Coming soon.</p><p class="hsc-btnline"><span class="hsc-pbtn off">{x.button}</span></p></>}
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
 
+  <section class="hsc-steps">
     <h2>Installing on a Mac</h2>
     <ol>
       <li>Open the downloaded <code>.dmg</code> file and drag <strong>Revo</strong> into Applications.</li>
@@ -80,5 +108,19 @@ const downloads = [
   .hsc-steps p, .hsc-steps li { font-size: 16px; line-height: 1.65; }
   .hsc-steps code { background: #f4eeee; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
   .hsc-ai { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 13px; font-weight: 700; color: #8a5a00; background: #fff3d1; border: 1px solid #f0c95a; }
-  @media (max-width: 760px) { .hsc-cards { grid-template-columns: 1fr; } }
+  .hsc-subjects { margin-top: 40px; }
+  .hsc-h2 { font-size: 26px; margin: 0 0 6px; }
+  .hsc-subjects > p { font-size: 16px; line-height: 1.6; margin: 0 0 18px; }
+  .hsc-curr h3 { font-size: 22px; margin: 0 0 12px; border-bottom: 2px solid var(--maroon); padding-bottom: 6px; }
+  .hsc-curr h3 span { font-size: 15px; font-weight: 400; color: #666; margin-left: 8px; }
+  .hsc-subgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .hsc-sub { border: 1px solid #e3d6d6; border-radius: 12px; padding: 16px 18px; background: #fff; }
+  .hsc-sub.soon { opacity: .6; }
+  .hsc-subhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .hsc-subhead strong { font-size: 18px; }
+  .hsc-subhead code { font-size: 13px; color: var(--maroon); background: #f4eeee; padding: 1px 6px; border-radius: 4px; }
+  .hsc-sub p { font-size: 14.5px; line-height: 1.55; margin: 8px 0 0; color: #444; }
+  .hsc-pbtn { font-family: ui-monospace, Menlo, monospace; font-size: 13px; background: var(--maroon); color: #fff; padding: 2px 8px; border-radius: 6px; }
+  .hsc-pbtn.off { background: #ddd; color: #777; }
+  @media (max-width: 760px) { .hsc-cards, .hsc-subgrid { grid-template-columns: 1fr; } }
 </style>
