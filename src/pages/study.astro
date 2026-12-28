@@ -12,6 +12,18 @@ const downloads = [
   { os: 'Mac', chip: 'Intel chip', file: `Revo-${version}-mac-x64.dmg`, size: '107 MB' },
   { os: 'Windows', chip: 'Windows 10 or 11', file: `Revo-${version}-windows-setup.exe`, size: '83 MB', note: 'If Windows shows "Windows protected your PC": More info → Run anyway' },
 ];
+// Screenshots of the app (taken from Revo at 1440×900, saved at 1600 px wide in public/media/study/).
+const shots = [
+  { src: 'revo-home.jpg', alt: 'Revo home screen for HSC Physics with Learn, Practise and Plan', cap: 'One home screen for each subject: learn, practise and plan.' },
+  { src: 'revo-subjects.jpg', alt: 'Subject picker showing HSC Physics, Chemistry and four Maths courses', cap: 'Download the subjects you need: HSC Physics, Chemistry and all four Maths courses.' },
+  { src: 'revo-story.jpg', alt: 'A Physics chapter that opens with a story about the Australian Synchrotron', cap: 'Every chapter opens with a real-world story, then explains the ideas step by step.' },
+  { src: 'revo-figure-chemistry.jpg', alt: 'Interactive titration curve in the Chemistry chapter on titrations', cap: 'Interactive figures: change the values and watch what happens.' },
+  { src: 'revo-figure-maths.jpg', alt: 'Animated graph showing secant lines approaching a tangent', cap: 'Animated graphs that show how the maths works.' },
+  { src: 'revo-past-paper.jpg', alt: 'A 2024 HSC Chemistry question shown beside the exam paper', cap: 'Real HSC past papers, with the exam paper beside each question.' },
+  { src: 'revo-quiz.jpg', alt: 'End-of-chapter quiz with multiple-choice questions', cap: 'A quick quiz at the end of every chapter.' },
+  { src: 'revo-planner.jpg', alt: 'Revision planner listing chapters to practise next', cap: 'A revision planner that brings back what you got wrong.' },
+  { src: 'revo-exam.jpg', alt: 'Exam mode set up for the 2026 HSC Physics paper with reading time', cap: 'Exam mode: sit a full paper under timed conditions.' },
+];
 ---
 <Base title="Study" description="Download Revo, the study app for Mac and Windows: free HSC chapters, past papers and quizzes, with optional AI marking.">
 <div class="wrap hsc">
@@ -33,6 +45,25 @@ const downloads = [
     ))}
   </section>
   <p class="hsc-small">Not sure which Mac you have? Click the Apple menu  → About This Mac and look at "Chip" or "Processor".</p>
+  <section class="hsc-shots" aria-roledescription="carousel" aria-label="Screenshots of Revo">
+    <h2>See what's inside</h2>
+    <div class="hsc-track" id="hscTrack" tabindex="0">
+      {shots.map((s, i) => (
+        <figure class="hsc-slide" aria-roledescription="slide" aria-label={`${i + 1} of ${shots.length}`}>
+          <img src={`/media/study/${s.src}`} alt={s.alt} width="1600" height="1000" loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+          <figcaption>{s.cap}</figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="hsc-ctrl">
+      <button type="button" class="hsc-arrow" id="hscPrev" aria-label="Previous screenshot">‹</button>
+      <div class="hsc-dots" id="hscDots">
+        {shots.map((_, i) => <button type="button" aria-label={`Show screenshot ${i + 1}`} data-i={i}></button>)}
+      </div>
+      <button type="button" class="hsc-arrow" id="hscNext" aria-label="Next screenshot">›</button>
+    </div>
+  </section>
+
   <p class="hsc-subline">Subjects are downloaded inside the app: open <strong>Settings</strong> (the cog at the top right) and press the subject's button.</p>
 
 
@@ -59,6 +90,22 @@ const downloads = [
   <p class="hsc-small">Past HSC papers and marking guidelines © NSW Education Standards Authority, included for personal study.
   File checksums: <a href={dl('SHA256SUMS.txt')}>SHA256SUMS.txt</a>.</p>
 </div>
+<script>
+  const track = document.getElementById('hscTrack');
+  if (track) {
+    const slides = [...track.children];
+    const dots = [...document.querySelectorAll('#hscDots button')];
+    const at = () => Math.round(track.scrollLeft / track.clientWidth);
+    const show = (i) => track.scrollTo({ left: ((i + slides.length) % slides.length) * track.clientWidth, behavior: 'smooth' });
+    const mark = () => dots.forEach((d, i) => d.setAttribute('aria-current', i === at() ? 'true' : 'false'));
+    document.getElementById('hscPrev')?.addEventListener('click', () => show(at() - 1));
+    document.getElementById('hscNext')?.addEventListener('click', () => show(at() + 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
+    track.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
+    track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); show(at() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(at() - 1); } });
+    mark();
+  }
+</script>
 </Base>
 
 <style>
@@ -81,5 +128,18 @@ const downloads = [
   .hsc-steps code { background: #f4eeee; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
   .hsc-ai { display: inline-block; padding: 0 7px; border-radius: 99px; font-size: 13px; font-weight: 700; color: #8a5a00; background: #fff3d1; border: 1px solid #f0c95a; }
   .hsc-subline { font-size: 16px; line-height: 1.6; margin: 14px 0 0; }
+  .hsc-shots { margin: 40px 0 8px; }
+  .hsc-shots h2 { font-size: 22px; margin: 0 0 14px; text-align: center; }
+  .hsc-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; border-radius: 12px; background: #111; scrollbar-width: none; outline-offset: 4px; }
+  .hsc-track::-webkit-scrollbar { display: none; }
+  .hsc-slide { flex: 0 0 100%; scroll-snap-align: start; margin: 0; }
+  .hsc-slide img { display: block; width: 100%; height: auto; }
+  .hsc-slide figcaption { color: #eee; background: #111; padding: 12px 16px 14px; font-size: 15px; line-height: 1.5; text-align: center; }
+  .hsc-ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 12px; }
+  .hsc-arrow { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #e3d6d6; background: #fff; color: var(--maroon); font-size: 24px; line-height: 1; cursor: pointer; }
+  .hsc-arrow:hover { border-color: var(--maroon); }
+  .hsc-dots { display: flex; gap: 8px; }
+  .hsc-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: #d9caca; cursor: pointer; }
+  .hsc-dots button[aria-current="true"] { background: var(--maroon); }
   @media (max-width: 760px) { .hsc-cards { grid-template-columns: 1fr; } }
 </style>

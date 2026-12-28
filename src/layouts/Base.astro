@@ -90,7 +90,7 @@ const app = {
       <a href={business.links.blog}>{fr ? <>Actualités R-D <span lang="en">(en anglais)</span></> : <>Breaking R&amp;D News</>}</a>
       <a href={u('/study/')} aria-current={isStudy ? 'page' : undefined}>{fr ? <>Études <span lang="en">(en anglais)</span></> : 'Study'}</a>
       <a href={business.links.linkedin} rel="noopener">LinkedIn</a>
-      <a class="nav-pill" href={downloadHref}>{fr ? 'Télécharger' : 'Download'}</a>
+      {!isStudy && <a class="nav-pill" href={downloadHref}>{fr ? 'Télécharger' : 'Download'}</a>}
     </nav>
   </div>
 </header>
