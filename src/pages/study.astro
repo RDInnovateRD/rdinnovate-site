@@ -4,7 +4,7 @@
 // RDInnovateRD/hsc-practice-downloads. Bump `version` (and the sizes) for each new app release.
 import Base from '../layouts/Base.astro';
 
-const version = '1.4.0';
+const version = '1.4.1';
 const repo = 'https://github.com/RDInnovateRD/hsc-practice-downloads';
 const dl = (f: string) => `${repo}/releases/download/v${version}/${f}`;
 // Subject content, grouped by curriculum. Ids match the pack ids (<curriculum>-<subject>); the app's
@@ -73,7 +73,7 @@ const downloads = [
     <ol>
       <li>Open the downloaded <code>.dmg</code> file and drag <strong>Revo</strong> into Applications.</li>
       <li>Open Revo from Applications.</li>
-      <li>If macOS says the app can't be checked, open System Settings → Privacy &amp; Security, scroll down and click <strong>Open Anyway</strong>, then <strong>Open</strong>. You only need to do this once.</li>
+      <li>Revo is signed and checked by Apple, so it opens straight away. The first time, macOS asks whether you want to open an app downloaded from the internet: click <strong>Open</strong>.</li>
     </ol>
 
     <h2>Installing on Windows</h2>
