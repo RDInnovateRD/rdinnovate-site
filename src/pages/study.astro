@@ -4,7 +4,7 @@
 // RDInnovateRD/hsc-practice-downloads. Bump `version` (and the sizes) for each new app release.
 import Base from '../layouts/Base.astro';
 
-const version = '1.3.0';
+const version = '1.4.0';
 const repo = 'https://github.com/RDInnovateRD/hsc-practice-downloads';
 const dl = (f: string) => `${repo}/releases/download/v${version}/${f}`;
 // Subject content, grouped by curriculum. Ids match the pack ids (<curriculum>-<subject>); the app's
@@ -13,9 +13,12 @@ const curricula = [
   {
     name: 'HSC', full: 'NSW Higher School Certificate',
     subjects: [
+      { id: 'hsc-maths-standard', button: 'HSC_Maths_Standard', title: 'Mathematics Standard (1 and 2)', live: true, size: '80 MB', detail: '26 chapters with animations · 16 past papers (Standard 1 and 2) · 782 questions with NESA answers' },
+      { id: 'hsc-maths-advanced', button: 'HSC_Maths_Advanced', title: 'Mathematics Advanced', live: true, size: '54 MB', detail: '25 chapters with animations · 7 past papers · 346 questions with NESA answers' },
+      { id: 'hsc-maths-ext1', button: 'HSC_Maths_Ext1', title: 'Mathematics Extension 1', live: true, size: '37 MB', detail: '19 chapters with animations · 7 past papers · 243 questions with NESA answers' },
+      { id: 'hsc-maths-ext2', button: 'HSC_Maths_Ext2', title: 'Mathematics Extension 2', live: true, size: '46 MB', detail: '15 chapters with animations · 7 past papers · 336 questions with NESA answers' },
       { id: 'hsc-physics', button: 'HSC_Physics', title: 'Physics', live: true, size: '72 MB', detail: '37 chapters with animations · 10 past papers · 542 questions with NESA answers' },
       { id: 'hsc-chemistry', button: 'HSC_Chemistry', title: 'Chemistry', live: false },
-      { id: 'hsc-maths', button: 'HSC_Maths', title: 'Mathematics', live: false },
     ],
   },
 ];
