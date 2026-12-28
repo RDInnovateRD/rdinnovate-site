@@ -25,7 +25,7 @@ const curricula = [
 const downloads = [
   { os: 'Mac', chip: 'Apple chip (M1 or later)', file: `Revo-${version}-mac-arm64.dmg`, size: '100 MB' },
   { os: 'Mac', chip: 'Intel chip', file: `Revo-${version}-mac-x64.dmg`, size: '107 MB' },
-  { os: 'Windows', chip: 'Windows 10 or 11', file: `Revo-${version}-windows-setup.exe`, size: '83 MB' },
+  { os: 'Windows', chip: 'Windows 10 or 11', file: `Revo-${version}-windows-setup.exe`, size: '83 MB', note: 'If Windows shows "Windows protected your PC": More info → Run anyway' },
 ];
 ---
 <Base title="Study" description="Download Revo, the study app for Mac and Windows: free HSC chapters, past papers and quizzes, with optional AI marking.">
@@ -43,6 +43,7 @@ const downloads = [
         <span class="hsc-os">{d.os}</span>
         <span class="hsc-chip">{d.chip}</span>
         <span class="hsc-get">Download · {d.size}</span>
+        {d.note && <span class="hsc-note">{d.note}</span>}
       </a>
     ))}
   </section>
@@ -105,6 +106,7 @@ const downloads = [
   .hsc-os { font: 700 22px/1.2 var(--heading, inherit); }
   .hsc-chip { color: #555; font-size: 15px; }
   .hsc-get { margin-top: 10px; color: #fff; background: var(--maroon); padding: 10px 14px; border-radius: 8px; font-weight: 700; text-align: center; }
+  .hsc-note { display: block; margin-top: 10px; font-size: 13px; line-height: 1.45; color: #6e6e73; }
   .hsc-small { color: #666; font-size: 14px; line-height: 1.6; }
   .hsc-steps { margin-top: 36px; }
   .hsc-steps h2 { font-size: 22px; margin: 28px 0 10px; }
