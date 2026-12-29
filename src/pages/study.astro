@@ -111,6 +111,25 @@ const shots = [
     track.addEventListener('scroll', () => requestAnimationFrame(mark), { passive: true });
     track.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); show(at() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); show(at() - 1); } });
     mark();
+
+    // Auto-advance every 5 s. Pauses while the pointer is over the screenshots, while they have keyboard
+    // focus, after a touch (until the next tap elsewhere), when the tab is hidden, and never runs for
+    // visitors who ask for reduced motion. Any manual navigation restarts the 5 s count.
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let timer = 0;
+    let paused = false;
+    const stop = () => { clearInterval(timer); timer = 0; };
+    const start = () => { stop(); if (!reduce && !paused && !document.hidden) timer = window.setInterval(() => show(at() + 1), 5000); };
+    const box = track.closest('.hsc-shots') || track;
+    box.addEventListener('mouseenter', () => { paused = true; stop(); });
+    box.addEventListener('mouseleave', () => { paused = false; start(); });
+    box.addEventListener('focusin', () => { paused = true; stop(); });
+    box.addEventListener('focusout', () => { paused = false; start(); });
+    track.addEventListener('touchstart', () => { paused = true; stop(); }, { passive: true });
+    document.addEventListener('touchstart', (e) => { if (!box.contains(e.target as Node)) { paused = false; start(); } }, { passive: true });
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    [document.getElementById('hscPrev'), document.getElementById('hscNext'), ...dots].forEach((b) => b?.addEventListener('click', start));
+    start();
   }
 </script>
 <StudyGuide downloads={guideDownloads} pageUrl="https://rdinnovate.com/study/" />
