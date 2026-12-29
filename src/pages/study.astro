@@ -3,6 +3,7 @@
 // IB, Cambridge and other curricula can be added as sections later. Installers and subject packs live in GitHub releases on
 // RDInnovateRD/hsc-practice-downloads. Bump `version` (and the sizes) for each new app release.
 import Base from '../layouts/Base.astro';
+import StudyGuide from '../components/StudyGuide.astro';
 
 const version = '1.4.3';
 const repo = 'https://github.com/RDInnovateRD/hsc-practice-downloads';
@@ -13,6 +14,12 @@ const downloads = [
   { os: 'Windows', chip: 'Windows 10 or 11', file: `Revo-${version}-windows-setup.exe`, size: '83 MB', note: 'If Windows shows "Windows protected your PC": More info → Run anyway' },
 ];
 // Screenshots of the app (taken from Revo at 1440×900, saved at 1600 px wide in public/media/study/).
+// For the floating helper (Dr Spark): same files as the cards above.
+const guideDownloads = [
+  { key: 'mac-arm', label: 'Mac (Apple chip)', url: dl(downloads[0].file), size: downloads[0].size },
+  { key: 'mac-intel', label: 'Mac (Intel chip)', url: dl(downloads[1].file), size: downloads[1].size },
+  { key: 'win', label: 'Windows', url: dl(downloads[2].file), size: downloads[2].size },
+];
 const shots = [
   { src: 'revo-home.jpg', alt: 'Revo home screen for HSC Physics with Learn, Practise and Plan', cap: 'One home screen for each subject: learn, practise and plan.' },
   { src: 'revo-subjects.jpg', alt: 'Subject picker showing HSC Physics, Chemistry and four Maths courses', cap: 'Download the subjects you need: HSC Physics, Chemistry and all four Maths courses.' },
@@ -34,7 +41,7 @@ const shots = [
     You only pay if you use the AI for marking, hints and worked solutions, and new accounts get 50 free AI credits.</p>
   </section>
 
-  <section class="hsc-cards" aria-label="Downloads">
+  <section class="hsc-cards" id="downloads" aria-label="Downloads">
     {downloads.map((d) => (
       <a class="hsc-card" href={dl(d.file)}>
         <span class="hsc-os">{d.os}</span>
@@ -106,6 +113,7 @@ const shots = [
     mark();
   }
 </script>
+<StudyGuide downloads={guideDownloads} pageUrl="https://rdinnovate.com/study/" />
 </Base>
 
 <style>

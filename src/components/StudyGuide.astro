@@ -1,0 +1,177 @@
+---
+// Floating download helper for /study/: an original cartoon scientist ("Dr Spark") who
+// works out the visitor's device and points to the right Revo installer.
+//   Mac (Apple chip / Intel, when the browser reveals it), Windows, phone/tablet, other.
+// Phones and tablets can't run Revo, so there she offers to email or copy the link instead.
+// Downloads come from the page so a version bump stays in one place (study.astro).
+interface Dl { key: 'mac-arm' | 'mac-intel' | 'win'; label: string; url: string; size: string }
+const { downloads, pageUrl } = Astro.props as { downloads: Dl[]; pageUrl: string };
+---
+<aside class="sg" id="studyGuide" aria-label="Download helper" data-downloads={JSON.stringify(downloads)} data-page={pageUrl} hidden>
+  <div class="sg-bubble" id="sgBubble" role="dialog" aria-live="polite" aria-labelledby="sgTitle">
+    <button type="button" class="sg-x" id="sgClose" aria-label="Hide the download helper">×</button>
+    <p class="sg-title" id="sgTitle">Hi, I'm Dr Spark!</p>
+    <div class="sg-body" id="sgBody"></div>
+  </div>
+  <button type="button" class="sg-me" id="sgMe" aria-label="Show the download helper" aria-expanded="true" aria-controls="sgBubble">
+    <svg viewBox="0 0 120 150" width="108" height="135" aria-hidden="true">
+      <!-- lab coat -->
+      <path d="M22 150 C24 112 38 98 60 98 C82 98 96 112 98 150 Z" fill="#fff" stroke="#5f1718" stroke-width="3"/>
+      <path d="M60 99 L51 124 L60 118 L69 124 Z" fill="#f3e6e6" stroke="#5f1718" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="60" y1="118" x2="60" y2="150" stroke="#5f1718" stroke-width="2.5"/>
+      <rect x="70" y="126" width="15" height="11" rx="2" fill="none" stroke="#5f1718" stroke-width="2"/>
+      <line x1="74" y1="121" x2="74" y2="130" stroke="#2a8fbd" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="79" y1="122" x2="79" y2="130" stroke="#e0a030" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- waving arm -->
+      <g class="sg-arm">
+        <path d="M30 116 C20 104 16 92 18 80" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/>
+        <path d="M30 116 C20 104 16 92 18 80" fill="none" stroke="#5f1718" stroke-width="3" stroke-linecap="round" stroke-dasharray="0" opacity="0"/>
+        <circle cx="18" cy="76" r="7" fill="#f2c9a0" stroke="#5f1718" stroke-width="2.5"/>
+      </g>
+      <!-- neck + head -->
+      <rect x="54" y="88" width="12" height="12" fill="#f2c9a0"/>
+      <circle cx="60" cy="62" r="28" fill="#f2c9a0" stroke="#5f1718" stroke-width="3"/>
+      <!-- hair: side-swept fringe + bun with a pencil -->
+      <circle cx="60" cy="27" r="11" fill="#3b2a20"/>
+      <line x1="48" y1="20" x2="73" y2="33" stroke="#e0a030" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M33 58 C32 38 46 32 60 32 C76 32 88 40 87 58 C80 46 66 42 52 46 C44 48 37 52 33 58 Z" fill="#3b2a20"/>
+      <!-- goggles pushed up -->
+      <path d="M33 47 C45 40 75 40 87 47" fill="none" stroke="#5f1718" stroke-width="3.5"/>
+      <circle cx="48" cy="44" r="7.5" fill="#bfe8f5" stroke="#5f1718" stroke-width="3"/>
+      <circle cx="72" cy="44" r="7.5" fill="#bfe8f5" stroke="#5f1718" stroke-width="3"/>
+      <circle cx="46" cy="42" r="2" fill="#fff"/><circle cx="70" cy="42" r="2" fill="#fff"/>
+      <!-- face -->
+      <g class="sg-eyes"><ellipse cx="50" cy="64" rx="3.2" ry="4" fill="#2b2b2b"/><ellipse cx="70" cy="64" rx="3.2" ry="4" fill="#2b2b2b"/></g>
+      <circle cx="43" cy="73" r="4" fill="#f4a3a3" opacity=".7"/><circle cx="77" cy="73" r="4" fill="#f4a3a3" opacity=".7"/>
+      <path d="M51 76 Q60 85 69 76" fill="none" stroke="#5f1718" stroke-width="3" stroke-linecap="round"/>
+      <!-- little spark -->
+      <path class="sg-spark" d="M100 30 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#e0a030"/>
+    </svg>
+  </button>
+</aside>
+
+<script>
+  type Dl = { key: 'mac-arm' | 'mac-intel' | 'win'; label: string; url: string; size: string };
+  const root = document.getElementById('studyGuide') as HTMLElement | null;
+  if (root) {
+    const dls: Dl[] = JSON.parse(root.dataset.downloads || '[]');
+    const pageUrl = root.dataset.page || location.href;
+    const body = document.getElementById('sgBody') as HTMLElement;
+    const bubble = document.getElementById('sgBubble') as HTMLElement;
+    const me = document.getElementById('sgMe') as HTMLButtonElement;
+    const closeBtn = document.getElementById('sgClose') as HTMLButtonElement;
+    const by = (k: Dl['key']) => dls.find((d) => d.key === k);
+    const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+    const btn = (d?: Dl) => d ? `<a class="sg-btn" href="${esc(d.url)}">Download for ${esc(d.label)} <small>${esc(d.size)}</small></a>` : '';
+    const store = {
+      get: () => { try { return localStorage.getItem('revoGuide'); } catch { return null; } },
+      set: (v: string) => { try { localStorage.setItem('revoGuide', v); } catch { /* storage blocked */ } },
+    };
+
+    const ua = navigator.userAgent;
+    const uad = (navigator as any).userAgentData;
+    const isIpadAsMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    const isMobile = Boolean(uad?.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || isIpadAsMac;
+    const isMac = !isMobile && /Mac OS X|Macintosh/.test(ua);
+    const isWin = !isMobile && /Windows/.test(ua);
+
+    // Apple chip vs Intel: only trusted when the browser says so plainly; otherwise ask.
+    async function macChip(): Promise<'arm' | 'intel' | null> {
+      try {
+        if (uad?.getHighEntropyValues) {
+          const v = await uad.getHighEntropyValues(['architecture']);
+          if (v.architecture === 'arm') return 'arm';
+          if (v.architecture === 'x86') return 'intel';
+        }
+      } catch { /* not available */ }
+      try {
+        const gl = document.createElement('canvas').getContext('webgl') as WebGLRenderingContext | null;
+        const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+        const r = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+        if (/Apple M\d/i.test(r)) return 'arm';
+        if (/Intel|AMD|Radeon/i.test(r)) return 'intel';
+      } catch { /* not available */ }
+      return null;
+    }
+
+    async function render() {
+      if (isMobile) {
+        const mail = `mailto:?subject=${encodeURIComponent('Revo study app – download on my computer')}&body=${encodeURIComponent('Download Revo on your Mac or Windows computer: ' + pageUrl)}`;
+        body.innerHTML = `<p>Revo runs on a Mac or Windows computer, not on phones or tablets. Send yourself the link and download it later:</p>
+          <a class="sg-btn" href="${mail}">Email me the link</a>
+          <button type="button" class="sg-btn sg-ghost" id="sgCopy">Copy link</button>`;
+        const copy = document.getElementById('sgCopy');
+        copy?.addEventListener('click', async () => {
+          try { await navigator.clipboard.writeText(pageUrl); copy.textContent = 'Link copied ✓'; }
+          catch { copy.textContent = pageUrl; }
+        });
+      } else if (isWin) {
+        body.innerHTML = `<p>You're on Windows. Here's your download:</p>${btn(by('win'))}
+          <p class="sg-small">If Windows says “Windows protected your PC”, click <strong>More info</strong> → <strong>Run anyway</strong>.</p>`;
+      } else if (isMac) {
+        const chip = await macChip();
+        if (chip === 'arm') body.innerHTML = `<p>You're on a Mac with an Apple chip. This one's for you:</p>${btn(by('mac-arm'))}`;
+        else if (chip === 'intel') body.innerHTML = `<p>You're on a Mac with an Intel chip. This one's for you:</p>${btn(by('mac-intel'))}`;
+        else body.innerHTML = `<p>You're on a Mac. Pick your chip:</p>${btn(by('mac-arm'))}${btn(by('mac-intel'))}
+          <p class="sg-small">Not sure? Apple menu  → <strong>About This Mac</strong> → look at “Chip” or “Processor”.</p>`;
+      } else {
+        body.innerHTML = `<p>Revo is available for Mac and Windows computers.</p><a class="sg-btn" href="#downloads">See the downloads</a>`;
+      }
+    }
+
+    function setOpen(open: boolean, remember = true) {
+      root.classList.toggle('sg-min', !open);
+      bubble.hidden = !open;
+      me.setAttribute('aria-expanded', String(open));
+      me.setAttribute('aria-label', open ? 'Dr Spark, the download helper' : 'Show the download helper');
+      if (remember) store.set(open ? 'open' : 'min');
+    }
+
+    render().then(() => {
+      root.hidden = false;
+      // Arrive after a moment; stay minimised for visitors who closed her before.
+      const wasMin = store.get() === 'min';
+      setOpen(false, false);
+      setTimeout(() => { if (!wasMin) setOpen(true, false); root.classList.add('sg-in'); }, 900);
+    });
+    closeBtn.addEventListener('click', () => { setOpen(false); me.focus(); });
+    me.addEventListener('click', () => setOpen(root.classList.contains('sg-min')));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bubble.hidden) setOpen(false); });
+  }
+</script>
+
+<style>
+  .sg { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; align-items: flex-end; gap: 6px; opacity: 0; transform: translateY(24px); transition: opacity .4s ease, transform .4s ease; }
+  .sg.sg-in { opacity: 1; transform: none; }
+  .sg-me { padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 6px 10px rgba(0,0,0,.18)); animation: sg-float 3.6s ease-in-out infinite; border-radius: 50%; }
+  .sg-me:focus-visible { outline: 3px solid #5f1718; outline-offset: 2px; }
+  .sg-min .sg-me svg { width: 72px; height: 90px; }
+  .sg-bubble { position: relative; max-width: 300px; background: #fff; border: 2px solid #5f1718; border-radius: 16px 16px 4px 16px; padding: 14px 16px 14px; box-shadow: 0 10px 28px rgba(95,23,24,.18); margin-bottom: 70px; font-size: 14.5px; line-height: 1.5; color: #222; }
+  .sg-bubble::after { content: ''; position: absolute; right: -10px; bottom: 14px; border: 8px solid transparent; border-left-color: #5f1718; }
+  .sg-title { margin: 0 24px 6px 0; font-weight: 700; color: #5f1718; font-size: 15.5px; }
+  .sg-body p { margin: 0 0 10px; }
+  .sg-btn { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; border: 2px solid #5f1718; background: #5f1718; color: #fff; font: 700 14px/1.3 inherit; text-align: center; text-decoration: none; cursor: pointer; box-sizing: border-box; }
+  .sg-btn small { display: block; font-weight: 400; opacity: .85; font-size: 12.5px; }
+  .sg-btn:hover { background: #7a2223; }
+  .sg-ghost { background: #fff; color: #5f1718; }
+  .sg-ghost:hover { background: #f7eeee; }
+  .sg-small { font-size: 12.5px; color: #666; margin: 4px 0 0 !important; }
+  .sg-x { position: absolute; top: 6px; right: 8px; width: 28px; height: 28px; border: 0; background: none; font-size: 22px; line-height: 1; color: #888; cursor: pointer; border-radius: 50%; }
+  .sg-x:hover { background: #f3e6e6; color: #5f1718; }
+  .sg-arm { transform-origin: 30px 116px; animation: sg-wave 2.4s ease-in-out 1.2s 2; }
+  .sg-eyes { transform-origin: 60px 64px; animation: sg-blink 5s infinite; }
+  .sg-spark { transform-origin: 100px 41px; animation: sg-twinkle 2.2s ease-in-out infinite; }
+  @keyframes sg-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes sg-wave { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-12deg); } 80% { transform: rotate(6deg); } }
+  @keyframes sg-blink { 0%, 94%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+  @keyframes sg-twinkle { 0%, 100% { transform: scale(.6) rotate(0); opacity: .5; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+  @media (max-width: 600px) {
+    .sg { right: 10px; bottom: 10px; }
+    .sg-me svg { width: 80px; height: 100px; }
+    .sg-bubble { max-width: calc(100vw - 110px); margin-bottom: 54px; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sg, .sg-me, .sg-arm, .sg-eyes, .sg-spark { animation: none !important; transition: none !important; }
+  }
+  @media print { .sg { display: none; } }
+</style>
