@@ -3,6 +3,7 @@
 // Projects, Contact) lives on /consulting/. Copy for the five reasons matches
 // the walkthrough video's "Why RnD Tax Workbench?" card.
 import Base from '../layouts/Base.astro';
+import HomeGuide from '../components/HomeGuide.astro';
 import '../styles/launch.css';
 import { business } from '../data/business';
 import { latestArticles, displayDate } from '../lib/latest';
@@ -396,4 +397,5 @@ const plans = [
   update();
 })();
 </script>
+<HomeGuide fallback={{ au: dl, nz: dlNz, uk: dlUk, ca: dlCa }} pageUrl="https://rdinnovate.com/" />
 </Base>
